@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Conda
+.conda/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Generated experiment artifacts (reproducible via scripts/run_experiments.sh)
+experiments/results/*.csv
+experiments/results/*.png
+data/samples/*.csv
+
+# Extension temp files
+extension/**/*.log
+node_modules/

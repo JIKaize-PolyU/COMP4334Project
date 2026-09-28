@@ -1,0 +1,11 @@
+# Pip fallback mirroring environment.yml for users without conda.
+fastapi>=0.110
+uvicorn>=0.29
+jinja2>=3.1
+typer>=0.12
+pydantic>=2.6
+pydantic-settings>=2.2
+httpx>=0.27
+pytest>=8.0
+matplotlib>=3.8
+regex>=2024.4.16
