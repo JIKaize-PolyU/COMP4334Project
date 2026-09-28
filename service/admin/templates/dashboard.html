@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; Homoglyph Detector Admin{% endblock %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+<p class="page-sub">Service status and a quick end-to-end test of the detection pipeline.</p>
+
+<section class="card-grid">
+  <div class="card">
+    <div class="card-label">Service</div>
+    <div class="card-value"><span class="badge badge-ok">online</span></div>
+    <div class="card-note">127.0.0.1 only</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Unicode data</div>
+    <div class="card-value">{{ unicode_version }}</div>
+    <div class="card-note">pinned version</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Trusted names</div>
+    <div class="card-value">{{ watchlist_size }}</div>
+    <div class="card-note">watchlist entries</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Regex rules</div>
+    <div class="card-value">{{ rule_count }}</div>
+    <div class="card-note">user-defined</div>
+  </div>
+  <div class="card">
+    <div class="card-label">BERT layer</div>
+    <div class="card-value">{{ "on" if bert_enabled else "off" }}</div>
+    <div class="card-note">optional classifier</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Pipeline stages</h2>
+  <div class="stage-chips">
+    {% for stage in stage_names %}
+    <span class="chip">{{ loop.index }}. {{ stage }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Quick test</h2>
+  <div class="form-row">
+    <input id="quick-test-input" class="input mono"
+           placeholder='Try: p&#1072;ypal.com (the "a" is Cyrillic)'>
+    <button class="btn" id="quick-test-button">Analyze</button>
+  </div>
+  <div id="quick-test-results"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function runQuickTest() {
+    const input = document.getElementById("quick-test-input");
+    const container = document.getElementById("quick-test-results");
+    const text = input.value.trim();
+    if (!text) return;
+    try {
+      const data = await apiFetch("/api/v1/analyze", {
+        method: "POST",
+        body: JSON.stringify({ texts: [text] }),
+      });
+      container.innerHTML = data.results.map(renderResult).join("");
+    } catch (error) {
+      showToast("Analysis failed: " + error.message, true);
+    }
+  }
+  document.getElementById("quick-test-button").addEventListener("click", runQuickTest);
+  document.getElementById("quick-test-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") runQuickTest();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Homoglyph Detector Admin{% endblock %}</title>
+  <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">
+        <span class="brand-dot"></span>
+        Homoglyph Detector <span class="brand-sub">local admin</span>
+      </span>
+      <nav class="nav">
+        <a href="/admin" class="nav-link {% if active_page == 'dashboard' %}nav-active{% endif %}">Dashboard</a>
+        <a href="/admin/watchlist" class="nav-link {% if active_page == 'watchlist' %}nav-active{% endif %}">Watchlist</a>
+        <a href="/admin/rules" class="nav-link {% if active_page == 'rules' %}nav-active{% endif %}">Rules</a>
+        <a href="/docs" class="nav-link" target="_blank" rel="noopener">API</a>
+      </nav>
+    </div>
+  </header>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/admin/static/admin.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

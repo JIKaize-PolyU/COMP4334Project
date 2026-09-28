@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Rules &middot; Homoglyph Detector Admin{% endblock %}
+{% block content %}
+<h1 class="page-title">Custom regex rules</h1>
+<p class="page-sub">User-defined patterns evaluated by pipeline stage L4. A hit escalates the verdict to HIGH.</p>
+
+<section class="panel">
+  <h2 class="panel-title">Add a rule</h2>
+  <div class="form-row">
+    <input id="rule-pattern" class="input mono" placeholder="regex pattern, e.g. free[-_]?gift">
+    <input id="rule-description" class="input" placeholder="description shown in warnings">
+    <button class="btn" id="rule-add">Add rule</button>
+  </div>
+  <h2 class="panel-title">Test a pattern (not saved)</h2>
+  <div class="form-row">
+    <input id="test-pattern" class="input mono" placeholder="pattern">
+    <input id="test-text" class="input mono" placeholder="sample text">
+    <button class="btn" id="rule-test">Test</button>
+  </div>
+  <div id="test-output" class="muted"></div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Active rules (<span>{{ rules|length }}</span>)</h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>Enabled</th><th>Pattern</th><th>Description</th><th></th></tr>
+    </thead>
+    <tbody id="rules-body">
+      {% for rule in rules %}
+      <tr>
+        <td>
+          <label class="toggle">
+            <input type="checkbox" data-toggle-rule="{{ rule.id }}" {% if rule.enabled %}checked{% endif %}>
+            <span class="slider"></span>
+          </label>
+        </td>
+        <td class="mono">{{ rule.pattern }}</td>
+        <td class="muted">{{ rule.description or "—" }}</td>
+        <td><button class="btn-danger" data-delete-rule="{{ rule.id }}">Delete</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("rule-add").addEventListener("click", async () => {
+    const pattern = document.getElementById("rule-pattern").value.trim();
+    const description = document.getElementById("rule-description").value.trim();
+    if (!pattern) return;
+    try {
+      await apiFetch("/api/v1/rules", {
+        method: "POST",
+        body: JSON.stringify({ pattern, description }),
+      });
+      showToast("Rule added");
+      location.reload();
+    } catch (error) {
+      showToast("Add failed: " + error.message, true);
+    }
+  });
+
+  document.getElementById("rule-test").addEventListener("click", async () => {
+    const pattern = document.getElementById("test-pattern").value;
+    const text = document.getElementById("test-text").value;
+    const output = document.getElementById("test-output");
+    try {
+      const result = await apiFetch("/api/v1/rules/test", {
+        method: "POST",
+        body: JSON.stringify({ pattern, text }),
+      });
+      output.innerHTML = result.valid
+        ? (result.matches.length
+            ? "Matches: <span class='mono'>" + result.matches.map(escapeHtml).join("</span>, <span class='mono'>") + "</span>"
+            : "Pattern is valid; no match in the sample text.")
+        : "Invalid pattern: " + escapeHtml(result.error);
+    } catch (error) {
+      output.textContent = "Test failed: " + error.message;
+    }
+  });
+
+  document.getElementById("rules-body").addEventListener("change", async (event) => {
+    const ruleId = event.target.dataset.toggleRule;
+    if (!ruleId) return;
+    try {
+      await apiFetch("/api/v1/rules/" + ruleId, {
+        method: "PATCH",
+        body: JSON.stringify({ enabled: event.target.checked }),
+      });
+      showToast("Rule " + (event.target.checked ? "enabled" : "disabled"));
+    } catch (error) {
+      showToast("Toggle failed: " + error.message, true);
+    }
+  });
+
+  document.getElementById("rules-body").addEventListener("click", async (event) => {
+    const ruleId = event.target.dataset.deleteRule;
+    if (!ruleId) return;
+    try {
+      await apiFetch("/api/v1/rules/" + ruleId, { method: "DELETE" });
+      showToast("Rule deleted");
+      location.reload();
+    } catch (error) {
+      showToast("Delete failed: " + error.message, true);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Watchlist &middot; Homoglyph Detector Admin{% endblock %}
+{% block content %}
+<h1 class="page-title">Trusted-name watchlist</h1>
+<p class="page-sub">Names an attacker may imitate. Skeletons of these names drive stage L3 matching.</p>
+
+<section class="panel">
+  <h2 class="panel-title">Add a trusted name</h2>
+  <div class="form-row">
+    <input id="add-name" class="input mono" placeholder="example.com">
+    <input id="add-source" class="input" placeholder="source (e.g. top-domain-rankings)">
+    <button class="btn" id="add-button">Add</button>
+  </div>
+  <h2 class="panel-title">Bulk import</h2>
+  <div class="form-row">
+    <textarea id="bulk-lines" class="textarea mono" placeholder="one per line: name or name,source"></textarea>
+  </div>
+  <button class="btn" id="bulk-button">Import</button>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Entries (<span id="entry-count">{{ entries|length }}</span>)</h2>
+  <div class="form-row">
+    <input id="search" class="input" placeholder="Filter names...">
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>Source</th><th></th></tr>
+    </thead>
+    <tbody id="entries-body">
+      {% for entry in entries %}
+      <tr data-name="{{ entry.name }}">
+        <td class="mono">{{ entry.name }}</td>
+        <td class="muted">{{ entry.source }}</td>
+        <td><button class="btn-danger" data-delete="{{ entry.name }}">Remove</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const tableBody = document.getElementById("entries-body");
+
+  document.getElementById("search").addEventListener("input", (event) => {
+    const query = event.target.value.toLowerCase();
+    for (const row of tableBody.rows) {
+      row.style.display = row.dataset.name.toLowerCase().includes(query) ? "" : "none";
+    }
+  });
+
+  document.getElementById("add-button").addEventListener("click", async () => {
+    const name = document.getElementById("add-name").value.trim();
+    const source = document.getElementById("add-source").value.trim() || "manual";
+    if (!name) return;
+    try {
+      await apiFetch("/api/v1/watchlist", {
+        method: "POST",
+        body: JSON.stringify({ name, source }),
+      });
+      showToast("Added " + name);
+      location.reload();
+    } catch (error) {
+      showToast("Add failed: " + error.message, true);
+    }
+  });
+
+  document.getElementById("bulk-button").addEventListener("click", async () => {
+    const lines = document.getElementById("bulk-lines").value;
+    if (!lines.trim()) return;
+    try {
+      const result = await apiFetch("/api/v1/watchlist/bulk", {
+        method: "POST",
+        body: JSON.stringify({ lines }),
+      });
+      showToast(`Imported ${result.added}, skipped ${result.skipped}`);
+      location.reload();
+    } catch (error) {
+      showToast("Import failed: " + error.message, true);
+    }
+  });
+
+  tableBody.addEventListener("click", async (event) => {
+    const name = event.target.dataset.delete;
+    if (!name) return;
+    try {
+      await apiFetch("/api/v1/watchlist/" + encodeURIComponent(name), { method: "DELETE" });
+      showToast("Removed " + name);
+      location.reload();
+    } catch (error) {
+      showToast("Remove failed: " + error.message, true);
+    }
+  });
+</script>
+{% endblock %}
