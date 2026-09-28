@@ -1,0 +1,73 @@
+"""L1 -- Normalization stage.
+
+Applies Unicode case folding and NFKC normalization so downstream stages
+compare canonical forms, while the original string is preserved for
+explanations. Also flags invisible and space-like characters (zero-width
+joiners, bidi overrides, no-break spaces) that are invisible to the victim
+but change the underlying string.
+"""
+
+from __future__ import annotations
+
+import unicodedata
+
+from unicode_detector.core.char_info import describe_characters
+from unicode_detector.core.idna import decode_domain
+from unicode_detector.core.models import LayerFinding
+from unicode_detector.pipeline.base import PipelineContext
+
+LAYER = "normalization"
+
+
+class NormalizationStage:
+    """Stage L1: canonicalize input and surface invisible characters."""
+
+    name = LAYER
+
+    def run(self, ctx: PipelineContext) -> None:
+        # Browsers canonicalize Unicode domains to punycode; decode first so
+        # analysis sees what the victim saw. Non-domain inputs pass through.
+        decoded_domain = decode_domain(ctx.original)
+        source = decoded_domain if decoded_domain is not None else ctx.original
+
+        normalized = unicodedata.normalize("NFKC", source.casefold())
+        ctx.normalized = normalized
+        ctx.char_infos = describe_characters(normalized, ctx.unicode_data.script_of)
+
+        if decoded_domain is not None and decoded_domain != ctx.original:
+            ctx.findings.append(
+                LayerFinding(
+                    layer=LAYER,
+                    rule="punycode_domain",
+                    evidence=(
+                        f"Domain was punycode-encoded; victim sees "
+                        f"'{decoded_domain}' instead of the raw A-label."
+                    ),
+                )
+            )
+
+        if normalized != ctx.original:
+            ctx.findings.append(
+                LayerFinding(
+                    layer=LAYER,
+                    rule="normalization_altered",
+                    evidence=(
+                        "NFKC/case folding changed the string; visually identical "
+                        "text may use non-canonical code points."
+                    ),
+                )
+            )
+
+        invisible = [info for info in ctx.char_infos if info.is_invisible]
+        for info in invisible:
+            ctx.findings.append(
+                LayerFinding(
+                    layer=LAYER,
+                    rule="invisible_character",
+                    positions=[info.index],
+                    evidence=(
+                        f"Character {info.code_point} ({info.name}, category "
+                        f"{info.category}) is invisible or space-like when rendered."
+                    ),
+                )
+            )
