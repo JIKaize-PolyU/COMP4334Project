@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0ctoBank &mdash; Verify your account</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div>
+        <!-- Cyrillic "о" (U+043E) in the visible brand name -->
+        <span class="brand-name">ОctoBank</span>
+        <span class="brand-tag">оctobank.example</span>
+      </div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Look-alike page</a>
+        <a href="guide.html">Presenter guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <h1 class="page-title">Urgent: verify your account</h1>
+    <p class="page-sub">This page imitates OctoBank using Unicode look-alikes. Every highlighted item is an attack.</p>
+
+    <section class="panel login-form">
+      <h2>Verify now</h2>
+      <div class="row">
+        <label for="user">Username</label>
+        <input id="user" type="text" placeholder="your username">
+      </div>
+      <div class="row">
+        <label for="pass">Password</label>
+        <input id="pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn" type="button">Verify (demo only)</button>
+    </section>
+
+    <section class="panel">
+      <h2>"Official" links (all malicious)</h2>
+      <div class="callout">
+        <strong>Demo note:</strong> each link below renders like a trusted name but uses
+        look-alike code points. Hover a highlight to see the exact characters and the rule that fired.
+      </div>
+      <ul class="link-list">
+        <!-- Cyrillic а (U+0430) twice -->
+        <li><a href="https://pаypаl.com/login">https://pаypаl.com/login</a></li>
+        <!-- Greek ο (U+03BF) twice -->
+        <li><a href="https://gοοgle.com/security">https://gοοgle.com/security</a></li>
+        <!-- rn sequence imitating m -->
+        <li><a href="https://rnicrosoft.com/reset">https://rnicrosoft.com/reset</a></li>
+        <!-- Cyrillic а (U+0430) -->
+        <li><a href="https://аmazon.com/signin">https://аmazon.com/signin</a></li>
+        <!-- Cyrillic о (U+043E) in synthetic brand -->
+        <li><a href="https://оctobank.example/verify">https://оctobank.example/verify</a></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>"Staff" accounts</h2>
+      <table class="user-table">
+        <thead><tr><th>Username</th><th>Claimed role</th></tr></thead>
+        <tbody>
+          <!-- Cyrillic а in a staff impersonation handle -->
+          <tr><td class="username">support_оctobank</td><td>"staff"</td></tr>
+          <tr><td class="username">admin</td><td>"staff"</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
