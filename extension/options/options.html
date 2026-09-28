@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Homoglyph Detector Options</title>
+  <style>
+    /* Options page: same dark security-tool theme as popup/admin. */
+    :root {
+      --bg: #0F172A;
+      --panel: #1E293B;
+      --primary: #3B82F6;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --success: #22C55E;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    main { width: 100%; max-width: 480px; }
+    h1 { font-size: 20px; font-weight: 600; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    label { display: block; color: var(--muted); margin-bottom: 6px; font-size: 13px; }
+    input[type="text"], select {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0B1220;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    button {
+      background: var(--primary);
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      padding: 9px 18px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563EB; }
+    #saved-note { color: var(--success); margin-left: 10px; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Detector options</h1>
+    <div class="panel">
+      <label for="server-url">Local detection service URL</label>
+      <input type="text" id="server-url" placeholder="http://127.0.0.1:8000">
+    </div>
+    <div class="panel">
+      <label for="min-risk">Minimum risk level to highlight</label>
+      <select id="min-risk">
+        <option value="medium">Medium and above</option>
+        <option value="high">High only</option>
+      </select>
+    </div>
+    <button id="save-btn">Save</button>
+    <span id="saved-note">Saved.</span>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

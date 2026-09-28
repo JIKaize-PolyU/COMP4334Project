@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Homoglyph Detector</title>
+  <style>
+    /* Popup: compact dark security-tool theme (see docs/ARCHITECTURE.md). */
+    :root {
+      --bg: #0F172A;
+      --panel: #1E293B;
+      --primary: #3B82F6;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --success: #22C55E;
+      --neutral: #64748B;
+    }
+    body {
+      width: 320px;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 12px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { font-size: 14px; margin: 0; font-weight: 600; }
+    .status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot.offline { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+    main { padding: 12px 14px; }
+    .summary {
+      background: var(--panel);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary .count { font-size: 20px; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-high { color: var(--danger); border: 1px solid var(--danger); }
+    .badge-medium { color: var(--warning); border: 1px solid var(--warning); }
+    .badge-low { color: var(--neutral); border: 1px solid var(--neutral); }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button, .link-btn {
+      flex: 1;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 0;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
+      transition: background .15s ease;
+    }
+    button:hover, .link-btn:hover { background: #2563EB; }
+    .link-btn.secondary, button.secondary {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+    .link-btn.secondary:hover, button.secondary:hover { color: var(--text); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 13px;
+    }
+    .toggle { position: relative; width: 36px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle .slider {
+      position: absolute; inset: 0;
+      background: var(--neutral);
+      border-radius: 999px;
+      transition: background .2s ease;
+    }
+    .toggle .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px; height: 14px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s ease;
+    }
+    .toggle input:checked + .slider { background: var(--success); }
+    .toggle input:checked + .slider::before { transform: translateX(16px); }
+    .offline-note {
+      color: var(--warning);
+      font-size: 12px;
+      margin: 0 0 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Homoglyph Detector</h1>
+    <span class="status"><span class="dot offline" id="status-dot"></span><span id="status-text">checking...</span></span>
+  </header>
+  <main>
+    <p class="offline-note" id="offline-note">
+      Local service unreachable. Start it with scripts/run_service.sh.
+    </p>
+    <div class="summary">
+      <div>
+        <div class="count" id="flagged-count">0</div>
+        <div class="muted">suspicious on this page</div>
+      </div>
+      <div>Highest risk: <span class="badge badge-low" id="highest-risk">low</span></div>
+    </div>
+    <div class="row">
+      <button id="rescan-btn">Rescan page</button>
+      <a class="link-btn secondary" href="http://127.0.0.1:8000/admin" target="_blank" rel="noopener">Open admin</a>
+    </div>
+    <div class="toggle-row">
+      <span>Highlighting enabled</span>
+      <label class="toggle">
+        <input type="checkbox" id="enabled-toggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

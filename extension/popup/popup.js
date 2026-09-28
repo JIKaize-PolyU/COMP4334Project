@@ -1,0 +1,54 @@
+/**
+ * Popup logic: service status indicator, last scan summary, enable toggle,
+ * rescan trigger. Fails soft when the local service is offline.
+ */
+(function () {
+  "use strict";
+
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+  const offlineNote = document.getElementById("offline-note");
+  const flaggedCount = document.getElementById("flagged-count");
+  const highestRisk = document.getElementById("highest-risk");
+  const rescanBtn = document.getElementById("rescan-btn");
+  const enabledToggle = document.getElementById("enabled-toggle");
+
+  /** Refresh the online/offline indicator via the service worker. */
+  async function refreshStatus() {
+    const health = await chrome.runtime.sendMessage({ type: "uhd:health" });
+    const online = Boolean(health && health.online);
+    statusDot.className = "dot " + (online ? "online" : "offline");
+    statusText.textContent = online ? "service online" : "service offline";
+    offlineNote.style.display = online ? "none" : "block";
+  }
+
+  /** Show the last scan summary stored by the content script. */
+  async function refreshSummary() {
+    const data = await chrome.storage.local.get("uhd:summary");
+    const summary = data["uhd:summary"] || { scanned: 0, flagged: 0, highest: "low" };
+    flaggedCount.textContent = summary.flagged;
+    highestRisk.textContent = summary.highest;
+    highestRisk.className = "badge badge-" + summary.highest;
+  }
+
+  /** Ask the active tab to rescan. */
+  async function rescan() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.id) {
+      chrome.tabs.sendMessage(tab.id, { type: "uhd:rescan" }).catch(() => {});
+    }
+    setTimeout(refreshSummary, 800);
+  }
+
+  rescanBtn.addEventListener("click", rescan);
+
+  chrome.storage.sync.get({ enabled: true }, (data) => {
+    enabledToggle.checked = data.enabled;
+  });
+  enabledToggle.addEventListener("change", () => {
+    chrome.storage.sync.set({ enabled: enabledToggle.checked }, rescan);
+  });
+
+  refreshStatus();
+  refreshSummary();
+})();
