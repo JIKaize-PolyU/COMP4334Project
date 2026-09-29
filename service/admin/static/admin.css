@@ -252,3 +252,19 @@ body {
 }
 .result-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .muted { color: var(--color-text-muted); }
+
+/* ---- Variant presentation (dashboard quick test) ---- */
+.result-text { font-size: 16px; }
+.result-text mark {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--color-danger);
+  border-radius: 3px;
+  padding: 0 1px;
+  font-weight: 700;
+}
+.variant-table { margin-top: 12px; }
+.variant-char {
+  color: var(--color-danger);
+  font-weight: 700;
+  font-size: 15px;
+}

@@ -2,9 +2,11 @@
  * Content highlighter: marks suspicious nodes with a colored outline and
  * shows a floating warning card on hover.
  *
- * The card (not a native tooltip) explains the verdict: risk level, the
- * impersonated trusted name, and per-finding details naming the exact
- * characters and rules that fired.
+ * The card follows the project's shared presentation contract (mirrored by
+ * the admin dashboard): the analyzed text with triggering characters
+ * highlighted, the impersonation target, and a compact variant table —
+ * which character triggered, the ASCII it imitates, and which pipeline
+ * stages caught it.
  *
  * Highlight classes by risk level:
  *   high   -> solid red outline + light red fill
@@ -48,7 +50,7 @@
       #uhd-warning-card {
         position: fixed;
         z-index: 2147483647;
-        max-width: 380px;
+        max-width: 420px;
         background: #1E293B;
         color: #F1F5F9;
         border: 1px solid #3B82F6;
@@ -65,7 +67,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
         font-weight: 600;
       }
       #uhd-warning-card .uhd-badge {
@@ -78,46 +80,103 @@
       }
       #uhd-warning-card .uhd-badge-high { color: #EF4444; border: 1px solid #EF4444; }
       #uhd-warning-card .uhd-badge-medium { color: #F59E0B; border: 1px solid #F59E0B; }
-      #uhd-warning-card .uhd-target { color: #93C5FD; font-weight: 600; }
-      #uhd-warning-card .uhd-finding {
-        border-left: 3px solid #F59E0B;
-        background: rgba(245, 158, 11, 0.08);
-        border-radius: 0 6px 6px 0;
-        padding: 5px 9px;
-        margin-top: 6px;
+      #uhd-warning-card .uhd-text {
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+        font-size: 14px;
+        word-break: break-all;
+        margin-bottom: 6px;
       }
-      #uhd-warning-card .uhd-rule { font-weight: 600; }
-      #uhd-warning-card .uhd-meta { color: #94A3B8; font-size: 12px; }
+      #uhd-warning-card .uhd-text mark {
+        background: rgba(239, 68, 68, 0.25);
+        color: #FCA5A5;
+        border-radius: 3px;
+        padding: 0 1px;
+        font-weight: 700;
+      }
+      #uhd-warning-card .uhd-target { color: #93C5FD; font-weight: 600; margin-bottom: 6px; }
+      #uhd-warning-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      #uhd-warning-card th {
+        text-align: left;
+        color: #94A3B8;
+        font-weight: 500;
+        padding: 3px 6px 3px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      }
+      #uhd-warning-card td {
+        padding: 4px 6px 4px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        vertical-align: top;
+      }
+      #uhd-warning-card .uhd-char {
+        color: #FCA5A5;
+        font-weight: 700;
+        font-family: "SF Mono", Menlo, Consolas, monospace;
+      }
+      #uhd-warning-card .uhd-mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+      #uhd-warning-card .uhd-meta { color: #94A3B8; }
     `;
     document.documentElement.appendChild(style);
   }
 
+  /** Friendly labels for rule names (mirror of core.models.RULE_LABELS). */
+  const RULE_LABELS = {
+    punycode_domain: "Punycode decoding (L1)",
+    normalization_altered: "Normalization change (L1)",
+    invisible_character: "Invisible character (L1)",
+    mixed_scripts: "Script mixing (L2)",
+    confusable_characters: "Confusable mapping (L3)",
+    trusted_name_skeleton_match: "Watchlist skeleton match (L3)",
+    bert_malicious: "Classifier (L5)",
+  };
+
+  function ruleLabel(rule) {
+    if (RULE_LABELS[rule]) return RULE_LABELS[rule];
+    if (rule.indexOf("user_rule_") === 0) return "User rule " + rule.slice(10) + " (L4)";
+    return rule;
+  }
+
   /**
-   * Build the card's content lines from an analysis result.
-   * Pure function (no DOM) so it is trivially testable.
+   * Build a pure view-model for the hover card (no DOM; unit-testable):
+   *   { risk, target, segments: [{text, marked}], rows: [{position, char,
+   *   codePoint, unicodeName, imitates, caughtBy}] }
    */
-  function buildCardLines(result) {
-    const lines = [{ kind: "risk", text: result.risk.toUpperCase() }];
-    if (result.matched_trusted_name) {
-      lines.push({
-        kind: "target",
-        text: `Impersonates: ${result.matched_trusted_name}`,
-      });
+  function buildCardModel(result) {
+    const markedPositions = new Set();
+    for (const row of result.variants || []) markedPositions.add(row.position);
+
+    const segments = [];
+    const normalized = result.normalized || "";
+    let current = { text: "", marked: false };
+    for (let i = 0; i < normalized.length; i++) {
+      const marked = markedPositions.has(i);
+      if (marked !== current.marked && current.text) {
+        segments.push(current);
+        current = { text: "", marked };
+      }
+      current.marked = marked;
+      current.text += normalized[i];
     }
-    for (const finding of result.findings || []) {
-      const where = finding.positions && finding.positions.length
-        ? ` (chars: ${finding.positions.join(", ")})`
-        : "";
-      lines.push({
-        kind: "finding",
-        rule: `${finding.rule}${where}`,
-        text: finding.evidence || "",
-      });
-    }
-    if (!result.findings || !result.findings.length) {
-      lines.push({ kind: "finding", rule: "no_findings", text: "No detailed findings." });
-    }
-    return lines;
+    if (current.text) segments.push(current);
+
+    const rows = (result.variants || []).map((row) => ({
+      position: row.position,
+      char: row.char,
+      codePoint: row.code_point,
+      unicodeName: row.unicode_name,
+      imitates: row.imitates || "",
+      caughtBy: (row.caught_by || []).map(ruleLabel),
+    }));
+
+    return {
+      risk: result.risk,
+      target: result.matched_trusted_name || null,
+      segments,
+      rows,
+    };
   }
 
   /** Lazily create the singleton card element. */
@@ -133,52 +192,84 @@
 
   /** Populate and position the card next to the marked node. */
   function showCard(node, result) {
+    const model = buildCardModel(result);
     const card = ensureCard();
     card.textContent = "";
 
     const head = document.createElement("div");
     head.className = "uhd-card-head";
     const badge = document.createElement("span");
-    badge.className = `uhd-badge uhd-badge-${result.risk}`;
-    badge.textContent = result.risk.toUpperCase();
+    badge.className = `uhd-badge uhd-badge-${model.risk}`;
+    badge.textContent = model.risk.toUpperCase();
     head.appendChild(badge);
     const title = document.createElement("span");
     title.textContent = "Homoglyph warning";
     head.appendChild(title);
     card.appendChild(head);
 
-    for (const line of buildCardLines(result)) {
-      if (line.kind === "risk") continue; // already in the header badge
-      if (line.kind === "target") {
-        const target = document.createElement("div");
-        target.className = "uhd-target";
-        target.textContent = line.text;
-        card.appendChild(target);
-        continue;
+    // Analyzed text with triggering characters highlighted.
+    const textLine = document.createElement("div");
+    textLine.className = "uhd-text";
+    for (const segment of model.segments) {
+      if (segment.marked) {
+        const mark = document.createElement("mark");
+        mark.textContent = segment.text;
+        textLine.appendChild(mark);
+      } else {
+        textLine.appendChild(document.createTextNode(segment.text));
       }
-      const item = document.createElement("div");
-      item.className = "uhd-finding";
-      const rule = document.createElement("span");
-      rule.className = "uhd-rule";
-      rule.textContent = line.rule;
-      const body = document.createElement("div");
-      body.className = "uhd-meta";
-      body.textContent = line.text;
-      item.appendChild(rule);
-      item.appendChild(body);
-      card.appendChild(item);
+    }
+    card.appendChild(textLine);
+
+    if (model.target) {
+      const target = document.createElement("div");
+      target.className = "uhd-target";
+      target.textContent = `Impersonates: ${model.target}`;
+      card.appendChild(target);
+    }
+
+    if (model.rows.length) {
+      const table = document.createElement("table");
+      const headRow = document.createElement("tr");
+      for (const label of ["Char", "Code point", "Imitates", "Caught by"]) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headRow.appendChild(th);
+      }
+      table.appendChild(headRow);
+      for (const row of model.rows) {
+        const tr = document.createElement("tr");
+        const charCell = document.createElement("td");
+        charCell.className = "uhd-char";
+        charCell.textContent = row.char;
+        const codeCell = document.createElement("td");
+        codeCell.className = "uhd-mono";
+        codeCell.textContent = row.codePoint;
+        const imitatesCell = document.createElement("td");
+        imitatesCell.className = "uhd-mono";
+        imitatesCell.textContent = row.imitates || "—";
+        const caughtCell = document.createElement("td");
+        caughtCell.className = "uhd-meta";
+        caughtCell.textContent = row.caughtBy.join("; ");
+        tr.appendChild(charCell);
+        tr.appendChild(codeCell);
+        tr.appendChild(imitatesCell);
+        tr.appendChild(caughtCell);
+        table.appendChild(tr);
+      }
+      card.appendChild(table);
     }
 
     // Position below the node; flip above when there is not enough room.
     const rect = node.getBoundingClientRect();
     card.style.display = "block";
-    const cardHeight = card.offsetHeight || 140;
+    const cardHeight = card.offsetHeight || 160;
     const below = rect.bottom + 8;
     const top = below + cardHeight > window.innerHeight
       ? Math.max(8, rect.top - cardHeight - 8)
       : below;
     card.style.top = `${top}px`;
-    card.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 400))}px`;
+    card.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 440))}px`;
   }
 
   function hideCard() {
@@ -248,5 +339,5 @@
     chrome.storage.local.set({ [`uhd:summary`]: summary });
   }
 
-  window.UhdHighlighter = { apply, clear, buildCardLines };
+  window.UhdHighlighter = { apply, clear, buildCardModel };
 })();

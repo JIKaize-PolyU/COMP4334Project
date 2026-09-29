@@ -37,6 +37,10 @@ def test_analyze_spoof_and_benign(client) -> None:
     assert results[0]["risk"] == "high"
     assert results[0]["matched_trusted_name"] == "paypal.com"
     assert any(f["positions"] for f in results[0]["findings"])
+    # Presentation contract: variant rows are exposed to the frontends.
+    variant_positions = [row["position"] for row in results[0]["variants"]]
+    assert variant_positions == [1, 4]
+    assert "U+0061" in results[0]["variants"][0]["imitates"]
     assert results[1]["risk"] == "low"
 
 

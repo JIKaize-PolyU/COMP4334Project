@@ -9,12 +9,18 @@ The orchestrator runs stages in registration order and assembles the final
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from unicode_detector.core.char_info import CharInfo
 from unicode_detector.core.config import Settings
-from unicode_detector.core.models import AnalysisResult, LayerFinding, RiskLevel
+from unicode_detector.core.models import (
+    AnalysisResult,
+    LayerFinding,
+    RiskLevel,
+    VariantRow,
+)
 from unicode_detector.core.rules import RegexRuleStore
 from unicode_detector.core.unicode_data import UnicodeData
 from unicode_detector.core.watchlist import Watchlist
@@ -74,7 +80,47 @@ class DetectionPipeline:
             risk=ctx.risk,
             findings=ctx.findings,
             matched_trusted_name=ctx.matched_trusted_name,
+            variants=self._aggregate_variants(ctx),
         )
+
+    @staticmethod
+    def _aggregate_variants(ctx: PipelineContext) -> list[VariantRow]:
+        """Merge positional findings into one row per suspicious character.
+
+        Rows follow pipeline order; ``caught_by`` lists every rule that
+        flagged the character, so readers see both the trigger and every
+        stage that intercepted it.
+        """
+        rows: dict[int, VariantRow] = {}
+        for finding in ctx.findings:
+            for position in finding.positions:
+                if position >= len(ctx.normalized):
+                    continue
+                row = rows.get(position)
+                if row is None:
+                    char = ctx.normalized[position]
+                    info = (
+                        ctx.char_infos[position]
+                        if position < len(ctx.char_infos)
+                        else None
+                    )
+                    target = ctx.unicode_data.confusable_target(char)
+                    imitates = ""
+                    if target:
+                        target_name = unicodedata.name(target, "<unnamed>")
+                        imitates = f"{target} (U+{ord(target):04X} {target_name})"
+                    row = VariantRow(
+                        position=position,
+                        char=char,
+                        code_point=info.code_point if info else f"U+{ord(char):04X}",
+                        unicode_name=info.name if info else "<unknown>",
+                        imitates=imitates,
+                        caught_by=[],
+                    )
+                    rows[position] = row
+                if finding.rule not in row.caught_by:
+                    row.caught_by.append(finding.rule)
+        return [rows[position] for position in sorted(rows)]
 
     def analyze_batch(self, texts: list[str]) -> list[AnalysisResult]:
         """Analyze a batch, preserving request order."""
