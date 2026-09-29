@@ -103,8 +103,24 @@ function renderOtherSignals(result) {
   return `<p class="muted">Other signals: ${others.join(" · ")}</p>`;
 }
 
-/** Render one analysis result block (dashboard quick test). */
+/** Render one analysis result block (dashboard quick test).
+
+   Blocklist hits (L4) get a direct "whole string is malicious" treatment;
+   homoglyph findings get the per-character variant table. */
 function renderResult(result) {
+  const blockHit = (result.findings || []).find((f) => f.layer === "regex_rule");
+
+  if (blockHit) {
+    return `<div class="result-block">
+      <div class="result-head">
+        ${riskBadge(result.risk)}
+        <span class="mono result-text"><mark>${escapeHtml(result.normalized)}</mark></span>
+        <span class="muted">known malicious address</span>
+      </div>
+      <p class="muted">Caught by ${escapeHtml(ruleLabel(blockHit.rule))}: ${escapeHtml(blockHit.evidence)}</p>
+    </div>`;
+  }
+
   const isClean = result.risk === "low" && !(result.variants || []).length;
   return `<div class="result-block">
     <div class="result-head">

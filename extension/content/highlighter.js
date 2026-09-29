@@ -140,16 +140,35 @@
   }
 
   /**
-   * Build a pure view-model for the hover card (no DOM; unit-testable):
-   *   { risk, target, segments: [{text, marked}], rows: [{position, char,
-   *   codePoint, unicodeName, imitates, caughtBy}] }
+   * Build a pure view-model for the hover card (no DOM; unit-testable).
+   *
+   * Two presentations:
+   * - Blocklist hit (L4): the whole string is a known-malicious address --
+   *   show it fully highlighted with the rule that fired; per-layer
+   *   character findings are irrelevant and suppressed.
+   * - Otherwise: marked text + per-character variant table.
+   *   { risk, blocklist, rule, evidence, target, segments, rows }
    */
   function buildCardModel(result) {
+    const normalized = result.normalized || "";
+
+    const blockFinding = (result.findings || []).find((f) => f.layer === "regex_rule");
+    if (blockFinding) {
+      return {
+        risk: result.risk,
+        blocklist: true,
+        rule: ruleLabel(blockFinding.rule),
+        evidence: blockFinding.evidence || "",
+        target: null,
+        segments: [{ text: normalized, marked: true }],
+        rows: [],
+      };
+    }
+
     const markedPositions = new Set();
     for (const row of result.variants || []) markedPositions.add(row.position);
 
     const segments = [];
-    const normalized = result.normalized || "";
     let current = { text: "", marked: false };
     for (let i = 0; i < normalized.length; i++) {
       const marked = markedPositions.has(i);
@@ -173,6 +192,9 @@
 
     return {
       risk: result.risk,
+      blocklist: false,
+      rule: null,
+      evidence: "",
       target: result.matched_trusted_name || null,
       segments,
       rows,
@@ -203,7 +225,9 @@
     badge.textContent = model.risk.toUpperCase();
     head.appendChild(badge);
     const title = document.createElement("span");
-    title.textContent = "Homoglyph warning";
+    title.textContent = model.blocklist
+      ? "Known malicious address"
+      : "Homoglyph warning";
     head.appendChild(title);
     card.appendChild(head);
 
@@ -228,7 +252,14 @@
       card.appendChild(target);
     }
 
-    if (model.rows.length) {
+    // Blocklist hit: the whole string is the threat -- say so directly
+    // instead of listing per-layer character findings.
+    if (model.blocklist) {
+      const note = document.createElement("div");
+      note.className = "uhd-meta";
+      note.textContent = `${model.rule}: ${model.evidence}`;
+      card.appendChild(note);
+    } else if (model.rows.length) {
       const table = document.createElement("table");
       const headRow = document.createElement("tr");
       for (const label of ["Char", "Code point", "Imitates", "Caught by"]) {
