@@ -78,3 +78,17 @@ def test_batch_preserves_order(pipeline) -> None:
     texts = ["paypal.com", SPOOF_PAYPAL, "北京大学"]
     results = pipeline.analyze_batch(texts)
     assert [r.text for r in results] == texts
+
+
+def test_blocklist_rule_catches_spacing_obfuscation(pipeline) -> None:
+    # The blocklist narrative: a known-bad literal address, plus its
+    # "remove the spaces" chat-lure form, must both escalate to HIGH.
+    pipeline.rule_store.add(r"aattacker\.com", "Known malicious lure domain")
+    plain = pipeline.analyze("aattacker.com")
+    obfuscated = pipeline.analyze("a a t t a c k e r . c o m")
+    assert plain.risk == RiskLevel.HIGH
+    assert obfuscated.risk == RiskLevel.HIGH
+    assert any(f.layer == "regex_rule" for f in obfuscated.findings)
+    # Mapped positions point at the original (spaced) string's characters.
+    hit = next(f for f in obfuscated.findings if f.layer == "regex_rule")
+    assert hit.positions and all(i < len("a a t t a c k e r . c o m") for i in hit.positions)

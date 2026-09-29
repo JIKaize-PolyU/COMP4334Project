@@ -41,6 +41,9 @@ bash scripts/run_service.sh
 
 - Admin page: http://127.0.0.1:8000/admin
 - Interactive API docs: http://127.0.0.1:8000/docs
+- Every launch is a clean restart: the script terminates any process still
+  listening on the port first (`NO_KILL=1` to skip, `PORT=<n>` for another
+  port, `PYTHON_BIN=<path>` for another interpreter).
 
 ## 4. Load the Chrome extension
 

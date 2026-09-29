@@ -2,7 +2,10 @@
 {% block title %}Rules &middot; Homoglyph Detector Admin{% endblock %}
 {% block content %}
 <h1 class="page-title">Custom regex rules</h1>
-<p class="page-sub">User-defined patterns evaluated by pipeline stage L4. A hit escalates the verdict to HIGH.</p>
+<p class="page-sub">A blocklist for <strong>known-malicious literal addresses</strong> &mdash; the cases with no
+look-alike characters at all, e.g. a lure like <span class="mono">aattacker.com</span> posted as
+<em>"visit a a t t a c k e r . c o m (remove the spaces)"</em>. The homoglyph layers cannot see these
+(nothing is disguised), so exact or obfuscation-tolerant patterns catch them. A hit escalates the verdict to HIGH.</p>
 
 <section class="panel">
   <h2 class="panel-title">Add a rule</h2>

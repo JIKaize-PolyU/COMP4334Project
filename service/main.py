@@ -8,6 +8,7 @@ docs/DEPLOYMENT.md).
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -24,8 +25,11 @@ logger = logging.getLogger(__name__)
 
 ADMIN_DIR = Path(__file__).resolve().parent / "admin"
 
+# The host stays hardcoded: the service must remain localhost-only.
 HOST = "127.0.0.1"
-PORT = 8000
+# PORT is overridable so scripts/run_service.sh and uvicorn never disagree
+# about which port is being cleaned up and bound.
+PORT = int(os.environ.get("PORT", "8000"))
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

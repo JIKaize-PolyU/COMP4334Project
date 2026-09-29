@@ -39,9 +39,40 @@ between languages.
 | L1 | `stage_normalization.py` | IDNA/punycode decode (browsers encode Unicode domains), case fold, NFKC; findings: `punycode_domain`, `normalization_altered`, `invisible_character` |
 | L2 | `stage_script_mixing.py` | Script inventory; finding `mixed_scripts` with the deviating character offsets (dominant script = per-character majority; Common/Inherited neutral) |
 | L3 | `stage_skeleton_match.py` | UTS #39-style skeleton; findings `confusable_characters` (informational) and `trusted_name_skeleton_match` (HIGH evidence) |
-| L4 | `stage_regex_rules.py` | User-defined regex rules; finding per match |
+| L4 | `stage_regex_rules.py` | User regex blocklist for known-malicious literal addresses; also matches a whitespace-stripped copy to catch spacing obfuscation |
 | L5 | `stage_classifier.py` | Optional pluggable classifier (BERT); default passthrough |
 | L6 | `stage_risk.py` | Aggregates findings into LOW / MEDIUM / HIGH |
+
+### The stages in plain language
+
+- **L1 Normalization -- "make fair comparisons possible."** The same
+  visible text can be encoded in many ways (fullwidth `ａ` vs `a`, an accent
+  as one code point or two, a Unicode domain shown to users vs the
+  `xn--` punycode the browser actually stores). L1 converts the input to
+  one canonical form first, so later stages compare like with like. It also
+  catches characters that render as nothing at all (zero-width spaces).
+- **L2 Script mixing -- "one name should come from one alphabet."** Every
+  character belongs to a writing system (Latin, Cyrillic, Han, ...).
+  Legitimate names stick to one; a "Latin-looking" domain secretly
+  containing Cyrillic letters is the classic homoglyph pattern. Digits and
+  punctuation are neutral and ignored.
+- **L3 Skeleton match -- "compare visual fingerprints."** Replace every
+  character with its canonical look-alike (per the official confusables
+  table): `pаypаl.com` and `paypal.com` then reduce to the same skeleton.
+  If the skeleton equals a trusted name's skeleton but the raw strings
+  differ, someone is impersonating that name.
+- **L4 User rules -- "the blocklist for known-bad addresses."** Some lures
+  have no look-alikes at all (a plain `aattacker.com` that chat messages
+  tell victims to visit, often spaced out to dodge filters). User regex
+  rules catch these literally-known-bad strings; spacing obfuscation is
+  stripped before matching.
+- **L5 Classifier (optional, off by default) -- "a second opinion from a
+  model."** A pluggable BERT-style classifier can review the string last;
+  the system works fully without it.
+- **L6 Risk aggregation -- "how sure are we?"** Confirmed impersonation
+  (skeleton match, blocklist hit, classifier verdict) is HIGH; suspicious
+  structure without a known target (script mixing, invisible characters) is
+  MEDIUM; otherwise LOW.
 
 ### Design decisions worth knowing
 

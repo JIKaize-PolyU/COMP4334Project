@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "id": 1,
+      "pattern": "aattacker\\.com",
+      "description": "Known malicious lure domain aattacker.com, including spacing obfuscation posted in chats",
+      "enabled": true
+    }
+  ]
+}
