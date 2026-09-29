@@ -5,6 +5,24 @@
       "pattern": "aattacker\\.com",
       "description": "Known malicious lure domain aattacker.com, including spacing obfuscation posted in chats",
       "enabled": true
+    },
+    {
+      "id": 2,
+      "pattern": "free[-\\s]?gift[-\\s]?claim\\.(com|net)",
+      "description": "Free-gift lure domain family (free-gift-claim.com / .net)",
+      "enabled": true
+    },
+    {
+      "id": 3,
+      "pattern": "login[-\\s]?secure[-\\s]?verify\\.(com|net)",
+      "description": "Fake security-verification lure domain family (login-secure-verify.com / .net)",
+      "enabled": true
+    },
+    {
+      "id": 4,
+      "pattern": "wallet[-\\s]?airdrop\\.(com|net|io)",
+      "description": "Crypto airdrop lure domain family (wallet-airdrop.com / .net / .io)",
+      "enabled": true
     }
   ]
 }

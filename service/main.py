@@ -90,6 +90,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {"active_page": "watchlist", "entries": entries},
         )
 
+    @app.get("/admin/architecture", include_in_schema=False)
+    def admin_architecture(request: Request):
+        pipeline = request.app.state.pipeline
+        return templates.TemplateResponse(
+            request,
+            "architecture.html",
+            {
+                "active_page": "architecture",
+                "unicode_version": pipeline.settings.unicode_version(),
+            },
+        )
+
     @app.get("/admin/rules", include_in_schema=False)
     def admin_rules(request: Request):
         rule_list = request.app.state.pipeline.rule_store.rules()

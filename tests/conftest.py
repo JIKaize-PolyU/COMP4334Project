@@ -34,6 +34,9 @@ def settings(tmp_path: Path) -> Settings:
         PROJECT_ROOT / "data" / "watchlist" / "trusted_names.csv",
         watchlist_tmp / "trusted_names.csv",
     )
+    seed_rules = PROJECT_ROOT / "data" / "watchlist" / "regex_rules.json"
+    if seed_rules.exists():
+        shutil.copy(seed_rules, watchlist_tmp / "regex_rules.json")
     return Settings(
         data_dir=PROJECT_ROOT / "data",
         watchlist_file=str(watchlist_tmp / "trusted_names.csv"),

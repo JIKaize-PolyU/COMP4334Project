@@ -133,6 +133,11 @@ EXPECTED: dict[str, dict[str, RiskLevel]] = {
         f"{CY_O}ctobank.example": RiskLevel.HIGH,  # spoofed brand header
         f"support_{CY_O}ctobank": RiskLevel.MEDIUM,  # staff impersonation handle
         "admin": RiskLevel.LOW,
+        # Blocklist lures: no homoglyphs, caught by user regex rules (L4).
+        "https://free-gift-claim.com/claim": RiskLevel.HIGH,
+        "https://login-secure-verify.net/": RiskLevel.HIGH,
+        "https://wallet-airdrop.io/": RiskLevel.HIGH,
+        "https://aattacker.com/": RiskLevel.HIGH,
     },
     "index.html": {
         "https://octobank.example/accounts": RiskLevel.LOW,

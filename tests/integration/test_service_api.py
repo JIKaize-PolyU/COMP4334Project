@@ -93,7 +93,11 @@ def test_rules_crud_and_test_endpoint(client) -> None:
 
 
 def test_admin_pages_render(client) -> None:
-    for path in ("/admin", "/admin/watchlist", "/admin/rules"):
+    for path in ("/admin", "/admin/watchlist", "/admin/rules", "/admin/architecture"):
         response = client.get(path)
         assert response.status_code == 200
         assert "Homoglyph Detector" in response.text
+    # The architecture page carries the diagram and the pipeline story.
+    arch = client.get("/admin/architecture")
+    assert "<svg" in arch.text
+    assert "Detection pipeline" in arch.text

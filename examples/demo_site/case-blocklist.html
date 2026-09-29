@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blocklist lures &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">blocklist</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Look-alike page</a>
+        <a href="guide.html">Presenter guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to look-alike page</a></p>
+    <h1 class="page-title mono">aattacker.com &middot; free-gift-claim.com &middot; &hellip;</h1>
+    <p class="page-sub">Known-malicious literal addresses &middot; Detector verdict: <span class="verdict-badge verdict-high">High</span></p>
+
+    <section class="panel">
+      <h2>Why this is a different kind of threat</h2>
+      <p>
+        Every other case on the demo page uses <strong>look-alike characters</strong>: a Cyrillic
+        letter pretending to be a Latin one. These chat lures do not. The address is exactly
+        what it appears to be &mdash; it is simply a <strong>known-bad domain</strong>, typically
+        delivered as a message: <em>"Claim your reward at free-gift-claim.com"</em>, sometimes
+        spaced out (<span class="mono">a a t t a c k e r . c o m</span>) to dodge naive filters.
+      </p>
+      <p>
+        Homoglyph analysis (stages L1-L3) has nothing to find here, so these addresses are caught
+        by the <strong>user-regex blocklist (stage L4)</strong>: patterns the team registers for
+        threats seen in the wild. Rules are matched twice &mdash; on the text as-is and on a
+        whitespace-stripped copy &mdash; so the spaced-out re-post fires the same rule.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Active blocklist rules in this demo</h2>
+      <table class="user-table">
+        <thead><tr><th>Rule pattern</th><th>Catches</th><th>Stage</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">aattacker\.com</td><td>aattacker.com, incl. spacing obfuscation</td><td>L4</td></tr>
+          <tr><td class="mono">free[-\s]?gift[-\s]?claim\.(com|net)</td><td>free-gift-claim.com / .net</td><td>L4</td></tr>
+          <tr><td class="mono">login[-\s]?secure[-\s]?verify\.(com|net)</td><td>login-secure-verify.com / .net</td><td>L4</td></tr>
+          <tr><td class="mono">wallet[-\s]?airdrop\.(com|net|io)</td><td>wallet-airdrop.com / .net / .io</td><td>L4</td></tr>
+        </tbody>
+      </table>
+      <p class="page-sub" style="margin-top:12px">
+        Rules are managed live on the admin page (<span class="mono">/admin/rules</span>) without
+        restarting the service.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

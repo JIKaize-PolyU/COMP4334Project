@@ -96,6 +96,54 @@
     </section>
 
     <section class="panel">
+      <h2>Chat lures (caught by the blocklist, not by look-alike analysis)</h2>
+      <div class="callout info">
+        <strong>Demo note:</strong> these addresses contain no look-alike characters at all.
+        They are <em>known-bad literal domains</em> the way they are posted in chats -- the
+        user-regex blocklist (pipeline L4) catches them, including spaced-out re-posts.
+      </div>
+      <ul class="link-list">
+        <li>
+          <a href="https://free-gift-claim.com/claim" data-case="blocklist">https://free-gift-claim.com/claim</a>
+          <div class="variant-note">
+            <span class="chip-label">No homoglyphs</span>
+            <span class="chip">blocklist rule L4: free-gift-claim.(com|net)</span>
+            <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <a href="https://login-secure-verify.net/" data-case="blocklist">https://login-secure-verify.net/</a>
+          <div class="variant-note">
+            <span class="chip-label">No homoglyphs</span>
+            <span class="chip">blocklist rule L4: login-secure-verify.(com|net)</span>
+            <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <a href="https://wallet-airdrop.io/" data-case="blocklist">https://wallet-airdrop.io/</a>
+          <div class="variant-note">
+            <span class="chip-label">No homoglyphs</span>
+            <span class="chip">blocklist rule L4: wallet-airdrop.(com|net|io)</span>
+            <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <a href="https://aattacker.com/" data-case="blocklist">https://aattacker.com/</a>
+          <div class="variant-note">
+            <span class="chip-label">No homoglyphs</span>
+            <span class="chip">blocklist rule L4: aattacker.com</span>
+            <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
+          </div>
+        </li>
+      </ul>
+      <p class="page-sub" style="margin-top:12px">
+        The same lure re-posted with spacing obfuscation --
+        <span class="mono">a a t t a c k e r . c o m (remove the spaces)</span> -- is caught too;
+        paste it into the admin dashboard's quick test to see L4 fire after whitespace stripping.
+      </p>
+    </section>
+
+    <section class="panel">
       <h2>"Staff" accounts</h2>
       <table class="user-table">
         <thead><tr><th>Username</th><th>Claimed role</th><th>Variant</th></tr></thead>
