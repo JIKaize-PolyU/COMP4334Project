@@ -15,7 +15,12 @@
 
   /** Refresh the online/offline indicator via the service worker. */
   async function refreshStatus() {
-    const health = await chrome.runtime.sendMessage({ type: "uhd:health" });
+    let health = null;
+    try {
+      health = await chrome.runtime.sendMessage({ type: "uhd:health" });
+    } catch (error) {
+      health = null; // service worker itself unreachable
+    }
     const online = Boolean(health && health.online);
     statusDot.className = "dot " + (online ? "online" : "offline");
     statusText.textContent = online ? "service online" : "service offline";

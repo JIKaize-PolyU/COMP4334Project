@@ -30,6 +30,11 @@
 
   const URL_LIKE = /^(https?:\/\/|www\.)|\b[\w-]+\.(com|net|org|io|edu|gov|hk|example|app|dev|me|tv|us)\b/i;
 
+  // Leaf-level inline/block elements whose visible text may be a bare URL
+  // or domain (e.g. a spoofed brand header), per the Proposal's
+  // "visible URLs" scope. Anchors are already covered above.
+  const TEXT_URL_SELECTORS = "span, p, li, td, h1, h2, h3, h4, h5, h6";
+
   /** Collect candidate nodes. Returns [{node, kind, text}]. */
   function collectCandidates() {
     const items = [];
@@ -48,6 +53,17 @@
       }
     });
 
+    document.querySelectorAll(TEXT_URL_SELECTORS).forEach((el) => {
+      // Leaf elements only: a parent's text duplicates its children's.
+      if (el.children.length > 0) return;
+      if (el.closest("a")) return; // anchor text handled above
+      const text = (el.textContent || "").trim();
+      if (text && text.length <= 100 && URL_LIKE.test(text) && !seen.has(text)) {
+        seen.add(text);
+        items.push({ node: el, kind: "visible-url", text });
+      }
+    });
+
     document.querySelectorAll(USERNAME_SELECTORS).forEach((el) => {
       const text = (el.textContent || "").trim();
       if (text && text.length <= 64 && !seen.has(text)) {
@@ -59,42 +75,42 @@
     return items;
   }
 
-  /** Run one scan pass and hand results to the highlighter. */
+  /** Run one scan pass and hand results to the highlighter. Never throws:
+      any failure is logged so the Errors page stays clean and pages are
+      never broken by the extension. */
   async function scanPage() {
-    // collector.js executes before highlighter.js (manifest order), so the
-    // first await below is what lets the highlighter register itself; never
-    // touch window.UhdHighlighter synchronously at the top of this function.
-    const enabled = await window.UhdSettings.isEnabled();
-    if (!window.UhdHighlighter) return;
-    window.UhdHighlighter.clear();
-    if (!enabled) return;
-
-    const items = collectCandidates();
-    if (!items.length) return;
-
-    let results;
     try {
-      results = await chrome.runtime.sendMessage({
+      // collector.js executes before highlighter.js (manifest order), so the
+      // first await below is what lets the highlighter register itself; never
+      // touch window.UhdHighlighter synchronously at the top of this function.
+      const enabled = await window.UhdSettings.isEnabled();
+      if (!window.UhdHighlighter) return;
+      window.UhdHighlighter.clear();
+      if (!enabled) return;
+
+      const items = collectCandidates();
+      if (!items.length) return;
+
+      const results = await chrome.runtime.sendMessage({
         type: "uhd:analyze",
         texts: items.map((item) => item.text),
       });
-    } catch (error) {
-      // Service worker unreachable; popup shows offline state instead.
-      console.warn("[uhd] analyze message failed:", error);
-      return;
-    }
-    if (!results || results.offline || !Array.isArray(results.results)) {
-      return;
-    }
+      if (!results || results.offline || !Array.isArray(results.results)) {
+        return;
+      }
 
-    const minRisk = await window.UhdSettings.getMinRisk();
-    window.UhdHighlighter.apply(items, results.results, minRisk);
+      const minRisk = await window.UhdSettings.getMinRisk();
+      window.UhdHighlighter.apply(items, results.results, minRisk);
+    } catch (error) {
+      // Service worker unreachable or page race; popup shows state instead.
+      console.warn("[uhd] scan skipped:", error);
+    }
   }
 
   // Rescan on demand (popup button) or when options change.
   chrome.runtime.onMessage.addListener((message) => {
     if (message && message.type === "uhd:rescan") {
-      scanPage();
+      scanPage().catch(() => {});
     }
   });
 
@@ -111,5 +127,5 @@
     },
   };
 
-  scanPage();
+  scanPage().catch(() => {});
 })();
