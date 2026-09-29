@@ -61,9 +61,12 @@
 
   /** Run one scan pass and hand results to the highlighter. */
   async function scanPage() {
-    window.UhdHighlighter.clear();
-
+    // collector.js executes before highlighter.js (manifest order), so the
+    // first await below is what lets the highlighter register itself; never
+    // touch window.UhdHighlighter synchronously at the top of this function.
     const enabled = await window.UhdSettings.isEnabled();
+    if (!window.UhdHighlighter) return;
+    window.UhdHighlighter.clear();
     if (!enabled) return;
 
     const items = collectCandidates();

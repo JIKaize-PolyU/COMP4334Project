@@ -34,7 +34,9 @@ class NormalizationStage:
         ctx.normalized = normalized
         ctx.char_infos = describe_characters(normalized, ctx.unicode_data.script_of)
 
-        if decoded_domain is not None and decoded_domain != ctx.original:
+        # Report only genuine punycode (A-label) decoding, not the routine
+        # scheme/path stripping applied to every URL.
+        if decoded_domain is not None and "xn--" in ctx.original.lower():
             ctx.findings.append(
                 LayerFinding(
                     layer=LAYER,
@@ -46,7 +48,10 @@ class NormalizationStage:
                 )
             )
 
-        if normalized != ctx.original:
+        # Compare against the analysis source (decoded domain or original
+        # text), not the raw input: extracting the host from a URL is not a
+        # normalization change and must never count as one.
+        if normalized != source:
             ctx.findings.append(
                 LayerFinding(
                     layer=LAYER,
