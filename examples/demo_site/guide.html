@@ -38,7 +38,7 @@
       <h2>During the talk</h2>
       <ol class="step-list">
         <li>Open <span class="mono">http://127.0.0.1:8080/index.html</span>: legitimate page, no red highlights; accented and Han usernames stay clean (usability point).</li>
-        <li>Open <span class="mono">http://127.0.0.1:8080/spoofed.html</span>: homoglyph links turn red/amber; hover to show code points (e.g. U+0430 CYRILLIC SMALL LETTER A) and the fired rule.</li>
+        <li>Open <span class="mono">http://127.0.0.1:8080/spoofed.html</span>: homoglyph items are outlined (red = high, amber = medium). Hover one to show the floating warning card with code points (e.g. U+0430 CYRILLIC SMALL LETTER A) and fired rules; click it to open the per-variant breakdown page.</li>
         <li>Open the extension popup: service status, per-page suspicious count, rescan button.</li>
         <li>Switch to the admin page: add a trusted name live, rescan the page, show the new detection.</li>
         <li>CLI moment: <span class="mono">python -m cli.main check "pаypal.com"</span> prints the same explainable report.</li>

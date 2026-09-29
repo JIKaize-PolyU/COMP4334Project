@@ -24,7 +24,7 @@
 
   <main class="content">
     <h1 class="page-title">Urgent: verify your account</h1>
-    <p class="page-sub">This page imitates OctoBank using Unicode look-alikes. Every highlighted item is an attack.</p>
+    <p class="page-sub">This page imitates OctoBank using Unicode look-alikes. Annotated items are detected by the extension; click any of them for a full variant breakdown.</p>
 
     <section class="panel login-form">
       <h2>Verify now</h2>
@@ -42,34 +42,78 @@
     <section class="panel">
       <h2>"Official" links (all malicious)</h2>
       <div class="callout">
-        <strong>Demo note:</strong> each link below renders like a trusted name but uses
-        look-alike code points. Hover a highlight to see the exact characters and the rule that fired.
+        <strong>Demo note:</strong> each link renders like a trusted name but uses
+        look-alike code points. Hover a highlight for the warning card; click for the full breakdown.
       </div>
       <ul class="link-list">
-        <!-- Cyrillic а (U+0430) twice -->
-        <li><a href="https://pаypаl.com/login">https://pаypаl.com/login</a></li>
-        <!-- Greek ο (U+03BF) twice -->
-        <li><a href="https://gοοgle.com/security">https://gοοgle.com/security</a></li>
-        <!-- rn sequence imitating m -->
-        <li><a href="https://rnicrosoft.com/reset">https://rnicrosoft.com/reset</a></li>
-        <!-- Cyrillic а (U+0430) -->
-        <li><a href="https://аmazon.com/signin">https://аmazon.com/signin</a></li>
-        <!-- Cyrillic о (U+043E) in synthetic brand -->
-        <li><a href="https://оctobank.example/verify">https://оctobank.example/verify</a></li>
+        <li>
+          <!-- Cyrillic а (U+0430) twice -->
+          <a href="https://pаypаl.com/login" data-case="paypal">https://pаypаl.com/login</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">paypal.com</span>
+            <span class="chip">а U+0430 &rarr; a (&times;2)</span>
+            <a class="detail-link" href="case-paypal.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <!-- Greek ο (U+03BF) twice -->
+          <a href="https://gοοgle.com/security" data-case="google">https://gοοgle.com/security</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">google.com</span>
+            <span class="chip">ο U+03BF &rarr; o (&times;2)</span>
+            <a class="detail-link" href="case-google.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <!-- "rn" sequence imitating "m" -->
+          <a href="https://rnicrosoft.com/reset" data-case="rnicrosoft">https://rnicrosoft.com/reset</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">microsoft.com</span>
+            <span class="chip">rn U+0072+U+006E &rarr; m</span>
+            <span class="chip-label">(known blind spot &mdash; not flagged)</span>
+            <a class="detail-link" href="case-rnicrosoft.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <!-- Cyrillic а (U+0430) -->
+          <a href="https://аmazon.com/signin" data-case="amazon">https://аmazon.com/signin</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">amazon.com</span>
+            <span class="chip">а U+0430 &rarr; a</span>
+            <a class="detail-link" href="case-amazon.html">details &raquo;</a>
+          </div>
+        </li>
+        <li>
+          <!-- Cyrillic о (U+043E) in synthetic brand -->
+          <a href="https://оctobank.example/verify" data-case="octobank">https://оctobank.example/verify</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">octobank.example</span>
+            <span class="chip">о U+043E &rarr; o</span>
+            <a class="detail-link" href="case-octobank.html">details &raquo;</a>
+          </div>
+        </li>
       </ul>
     </section>
 
     <section class="panel">
       <h2>"Staff" accounts</h2>
       <table class="user-table">
-        <thead><tr><th>Username</th><th>Claimed role</th></tr></thead>
+        <thead><tr><th>Username</th><th>Claimed role</th><th>Variant</th></tr></thead>
         <tbody>
-          <!-- Cyrillic а in a staff impersonation handle -->
-          <tr><td class="username">support_оctobank</td><td>"staff"</td></tr>
-          <tr><td class="username">admin</td><td>"staff"</td></tr>
+          <!-- Cyrillic о in a staff impersonation handle -->
+          <tr>
+            <td class="username">support_оctobank</td>
+            <td>"staff"</td>
+            <td>
+              <span class="chip">о U+043E &rarr; o</span>
+              <a class="detail-link" href="case-username.html">details &raquo;</a>
+            </td>
+          </tr>
+          <tr><td class="username">admin</td><td>"staff"</td><td class="chip-label">none &mdash; benign</td></tr>
         </tbody>
       </table>
     </section>
   </main>
+  <script src="site.js"></script>
 </body>
 </html>

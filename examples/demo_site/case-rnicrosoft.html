@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rnicrosoft.com &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">rnicrosoft</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Look-alike page</a>
+        <a href="guide.html">Presenter guide</a>
+      </nav>
+    </div>
+  </header>
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to look-alike page</a></p>
+    <h1 class="page-title mono">rnicrosoft.com</h1>
+    <p class="page-sub">Pretends to be <strong class="mono">microsoft.com</strong> &middot; Detector verdict: <span class="verdict-badge verdict-low">Low (not flagged)</span></p>
+    <section class="panel">
+      <h2>Character-by-character breakdown</h2>
+      <table class="user-table">
+        <thead><tr><th>Position</th><th>Rendered</th><th>Code point</th><th>Unicode name</th><th>Imitates</th></tr></thead>
+        <tbody>
+          <tr><td>0-1</td><td class="diff-char">rn</td><td class="mono">U+0072 U+006E</td><td>LATIN SMALL LETTER R + N</td><td class="mono">m (U+006D)</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2>How the detector sees it</h2>
+      <p>This variant is a <strong>known blind spot</strong> of our skeleton stage. The confusables mapping <span class='mono'>m &rarr; rn</span> is a multi-code-point mapping (UTS #39 class ML/MA), which we deliberately exclude from skeleton construction &mdash; applying it would rewrite legitimate ASCII text (e.g. <span class='mono'>paypal.com &rarr; paypal.corn</span>) and break matching symmetry.</p><p>Every character here is plain Latin, so script mixing does not fire either. The evaluation quantifies this gap: multi-char-sequence attacks are the main source of false negatives (see <span class='mono'>experiments/results/attack_strength.csv</span>).</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gοοgle.com &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">google</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Look-alike page</a>
+        <a href="guide.html">Presenter guide</a>
+      </nav>
+    </div>
+  </header>
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to look-alike page</a></p>
+    <h1 class="page-title mono">gοοgle.com</h1>
+    <p class="page-sub">Pretends to be <strong class="mono">google.com</strong> &middot; Detector verdict: <span class="verdict-badge verdict-high">High</span></p>
+    <section class="panel">
+      <h2>Character-by-character breakdown</h2>
+      <table class="user-table">
+        <thead><tr><th>Position</th><th>Rendered</th><th>Code point</th><th>Unicode name</th><th>Imitates</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="diff-char">ο</td><td class="mono">U+03BF</td><td>GREEK SMALL LETTER OMICRON</td><td class="mono">o (U+006F)</td></tr>
+          <tr><td>2</td><td class="diff-char">ο</td><td class="mono">U+03BF</td><td>GREEK SMALL LETTER OMICRON</td><td class="mono">o (U+006F)</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2>How the detector sees it</h2>
+      <p>The pipeline reports HIGH risk. Rules fired:</p><ul><li><span class='mono'>mixed_scripts - Latin base with 2 Greek characters</span></li><li><span class='mono'>confusable_characters - both ο characters are in confusables.txt</span></li><li><span class='mono'>trusted_name_skeleton_match - skeleton equals google.com</span></li></ul>
+    </section>
+  </main>
+</body>
+</html>

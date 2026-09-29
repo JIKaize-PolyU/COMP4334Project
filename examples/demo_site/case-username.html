@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>support_оctobank &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">username</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Look-alike page</a>
+        <a href="guide.html">Presenter guide</a>
+      </nav>
+    </div>
+  </header>
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to look-alike page</a></p>
+    <h1 class="page-title mono">support_оctobank</h1>
+    <p class="page-sub">Pretends to be <strong class="mono">support_octobank (staff handle)</strong> &middot; Detector verdict: <span class="verdict-badge verdict-medium">Medium</span></p>
+    <section class="panel">
+      <h2>Character-by-character breakdown</h2>
+      <table class="user-table">
+        <thead><tr><th>Position</th><th>Rendered</th><th>Code point</th><th>Unicode name</th><th>Imitates</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td class="diff-char">о</td><td class="mono">U+043E</td><td>CYRILLIC SMALL LETTER O</td><td class="mono">o (U+006F)</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2>How the detector sees it</h2>
+      <p>The pipeline reports MEDIUM, not HIGH: the handle mixes Latin and Cyrillic (<span class='mono'>mixed_scripts</span>) and contains a confusable character, but usernames are not on the trusted-domain watchlist, so no skeleton match fires.</p><p>This demonstrates the risk ladder: suspicious structure without confirmed impersonation stays at MEDIUM.</p>
+    </section>
+  </main>
+</body>
+</html>
