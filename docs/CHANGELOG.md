@@ -18,6 +18,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in Options plus a one-click popup button.
 - Attack catalog on the demo site is grouped by intercepting stage;
   invisible-character and mixed-script case pages added.
+- Stage-coverage suite (`experiments/datasets/stage_suite.csv`, 210 rows,
+  seed 43): invisible-insertion, compatibility-form, punycode A-label,
+  and blocklist (literal + spaced) attack families, plus a mixed-case
+  benign probe. The core dataset is unchanged.
 
 ### Changed
 - The automatic pipeline drops the placeholder BERT stage; the manual

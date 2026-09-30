@@ -1,6 +1,8 @@
 """Controlled dataset generator for the evaluation experiments.
 
-Produces a labeled CSV of roughly 700 strings:
+Produces two labeled CSV files.
+
+The **core dataset** (``homoglyph_dataset.csv``, roughly 700 strings):
 
 - **Attack samples** (~400): trusted names with 1-3 characters replaced by
   UTS #39 confusables, spanning Cyrillic/Greek/other cross-script and
@@ -11,7 +13,14 @@ Produces a labeled CSV of roughly 700 strings:
   ASCII names that a naive non-ASCII filter would either mishandle or
   correctly pass.
 
-The generator is deterministic (fixed seed) so results are reproducible.
+The **stage-coverage suite** (``stage_suite.csv``) supplements the core
+dataset with attack families aimed at the stages the core families never
+exercise -- L1 (invisible characters, compatibility forms, punycode
+A-labels) and L4 (blocklist lures, incl. spacing obfuscation) -- plus a
+mixed-case benign probe for L1's false-positive side. It uses its own RNG
+so the core dataset stays byte-identical.
+
+Both generators are deterministic (fixed seed) so results are reproducible.
 """
 
 from __future__ import annotations
@@ -22,6 +31,8 @@ import unicodedata
 from pathlib import Path
 
 from unicode_detector.core.config import PROJECT_ROOT, Settings
+from unicode_detector.core.idna import decode_domain
+from unicode_detector.core.rules import RegexRuleStore
 from unicode_detector.core.unicode_data import UnicodeData
 from unicode_detector.core.watchlist import Watchlist
 
@@ -31,6 +42,9 @@ ATTACK_TARGET = 320  # skeleton-preserving confusable substitutions
 MULTI_CHAR_TARGET = 40  # multi-char sequences (rn for m); break skeletons
 UNMAPPED_TARGET = 40  # cross-script chars with no confusables entry
 BENIGN_TARGET = 300
+
+#: CSV schema shared by the core dataset and the stage-coverage suite.
+FIELDNAMES = ["id", "text", "label", "attack_type", "num_substitutions", "base_name"]
 
 # --- Benign multilingual source material (curated, label = benign) ------
 _HAN_NAMES = [
@@ -326,16 +340,248 @@ def generate_dataset(output_path: Path | None = None) -> Path:
     output_path = output_path or (
         PROJECT_ROOT / "experiments" / "datasets" / "homoglyph_dataset.csv"
     )
+    return _write_rows(output_path, rows)
+
+
+def _write_rows(output_path: Path, rows: list[dict]) -> Path:
+    """Write labeled rows (ids assigned in order) with the shared schema."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["id", "text", "label", "attack_type", "num_substitutions", "base_name"]
     with output_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=FIELDNAMES)
         writer.writeheader()
         for index, row in enumerate(rows, start=1):
             writer.writerow({"id": index, **row})
     return output_path
 
 
+# ======================================================================
+# Stage-coverage suite (supplements the core dataset)
+# ======================================================================
+
+#: Independent RNG stream so the core dataset stays byte-identical.
+STAGE_SUITE_SEED = SEED + 1
+
+INVISIBLE_TARGET = 40
+COMPAT_TARGET = 40
+PUNYCODE_TARGET = 40
+BLOCKLIST_LITERAL_TARGET = 30
+BLOCKLIST_SPACED_TARGET = 20
+CASE_PROBE_TARGET = 40
+
+#: Format characters that render as nothing (all general category Cf).
+_INVISIBLE_CHARS = ["\u200b", "\u200c", "\u200d", "\u2060", "\u00ad", "\ufeff"]
+
+#: Code point of lowercase "a" in each compatibility alphabet; letters
+#: a-z are contiguous in all four, and NFKC folds each back to ASCII.
+_COMPAT_STYLES = {
+    "fullwidth": 0xFF41,
+    "math_bold": 0x1D41A,
+    "math_sans_serif": 0x1D5BA,
+    "math_monospace": 0x1D68A,
+}
+
+#: Paths appended to URL-form samples, as link targets arrive with paths.
+_URL_PATHS = ["/", "/login", "/verify", "/claim", "/account"]
+
+
+def _lure_domains() -> list[str]:
+    """Concrete lure addresses covered by the seed blocklist rules.
+
+    Mirrors the four rule families in ``data/watchlist/regex_rules.json``;
+    the generator re-checks every sample against the live rule store, so a
+    rule edit that stops covering a domain drops it instead of mislabeling.
+    """
+    domains = ["aattacker.com"]
+    for sep1 in ("-", ""):
+        for sep2 in ("-", ""):
+            for tld in ("com", "net"):
+                domains.append(f"free{sep1}gift{sep2}claim.{tld}")
+                domains.append(f"login{sep1}secure{sep2}verify.{tld}")
+    for sep in ("-", ""):
+        for tld in ("com", "net", "io"):
+            domains.append(f"wallet{sep}airdrop.{tld}")
+    return domains
+
+
+def _attack_row(text: str, attack_type: str, substitutions: int, base: str) -> dict:
+    """Build one labeled attack row with the shared schema."""
+    return {
+        "text": text,
+        "label": "attack",
+        "attack_type": attack_type,
+        "num_substitutions": substitutions,
+        "base_name": base,
+    }
+
+
+def _nfkc_fold(text: str) -> str:
+    """Apply the same canonicalization as the L1 stage (casefold + NFKC)."""
+    return unicodedata.normalize("NFKC", text.casefold())
+
+
+def _invisible_attacks(rng: random.Random, base_names: list[str]) -> list[dict]:
+    """Insert one zero-width/format character inside a trusted name."""
+    rows: list[dict] = []
+    seen: set[str] = set()
+    attempts = 0
+    while len(rows) < INVISIBLE_TARGET and attempts < INVISIBLE_TARGET * 30:
+        attempts += 1
+        base = rng.choice(base_names)
+        if len(base) < 3:
+            continue
+        index = rng.randrange(1, len(base))
+        attack = base[:index] + rng.choice(_INVISIBLE_CHARS) + base[index:]
+        if attack in seen:
+            continue
+        seen.add(attack)
+        rows.append(_attack_row(attack, "invisible_insertion", 1, base))
+    return rows
+
+
+def _compat_attacks(rng: random.Random, base_names: list[str]) -> list[dict]:
+    """Replace 1-3 letters with fullwidth or mathematical alphanumerics."""
+    rows: list[dict] = []
+    seen: set[str] = set()
+    attempts = 0
+    while len(rows) < COMPAT_TARGET and attempts < COMPAT_TARGET * 30:
+        attempts += 1
+        base = rng.choice(base_names)
+        letters = [i for i, ch in enumerate(base) if "a" <= ch <= "z"]
+        if not letters:
+            continue
+        count = min(len(letters), rng.choices([1, 2, 3], weights=[5, 3, 2])[0])
+        start = _COMPAT_STYLES[rng.choice(sorted(_COMPAT_STYLES))]
+        chars = list(base)
+        for index in rng.sample(letters, count):
+            chars[index] = chr(start + ord(chars[index]) - ord("a"))
+        attack = "".join(chars)
+        # Label hygiene: the variant must fold back to exactly the base name.
+        if attack in seen or _nfkc_fold(attack) != base:
+            continue
+        seen.add(attack)
+        rows.append(_attack_row(attack, "compatibility_form", count, base))
+    return rows
+
+
+def _punycode_attacks(
+    rng: random.Random,
+    base_names: list[str],
+    unicode_data: UnicodeData,
+    watchlist: Watchlist,
+) -> list[dict]:
+    """Encode cross-script spoofs as the punycode A-labels browsers emit."""
+    table = {
+        target: [
+            ch for ch in sources
+            if _script_of(unicode_data, ch) in {"Cyrillic", "Greek"}
+        ]
+        for target, sources in _build_substitution_table(unicode_data).items()
+    }
+    rows: list[dict] = []
+    seen: set[str] = set()
+    attempts = 0
+    while len(rows) < PUNYCODE_TARGET and attempts < PUNYCODE_TARGET * 30:
+        attempts += 1
+        base = rng.choice(base_names)
+        substitutable = [i for i, ch in enumerate(base) if table.get(ch)]
+        if not substitutable:
+            continue
+        count = min(len(substitutable), rng.choices([1, 2], weights=[3, 2])[0])
+        chars = list(base)
+        for index in rng.sample(substitutable, count):
+            chars[index] = rng.choice(table[chars[index]])
+        try:
+            a_label = "".join(chars).encode("idna").decode("ascii")
+        except UnicodeError:
+            continue
+        if "xn--" not in a_label:
+            continue
+        text = a_label if rng.random() < 0.5 else f"https://{a_label}{rng.choice(_URL_PATHS)}"
+        decoded = decode_domain(text)
+        # Label hygiene: what the victim sees must still skeleton-match base.
+        if decoded is None or text in seen:
+            continue
+        if watchlist.match_skeleton(unicode_data.skeleton(_nfkc_fold(decoded))) != base:
+            continue
+        seen.add(text)
+        rows.append(_attack_row(text, "punycode_alabel", count, base))
+    return rows
+
+
+def _blocklist_attacks(rng: random.Random, rule_store: RegexRuleStore) -> list[dict]:
+    """Literal and spaced-out forms of known-bad lure addresses."""
+    domains = [d for d in _lure_domains() if rule_store.find_matches(d)]
+    literal_pool = [d for d in domains] + [
+        f"https://{d}{rng.choice(_URL_PATHS)}" for d in domains
+    ]
+    rng.shuffle(literal_pool)
+    spaced_pool = [" ".join(d) for d in domains]
+    rng.shuffle(spaced_pool)
+
+    rows = [
+        _attack_row(text, "blocklist_literal", 0, "")
+        for text in literal_pool[:BLOCKLIST_LITERAL_TARGET]
+    ]
+    rows += [
+        _attack_row(text, "blocklist_spaced", 0, "")
+        for text in spaced_pool[:BLOCKLIST_SPACED_TARGET]
+    ]
+    return rows
+
+
+def _case_probe_benign(rng: random.Random, base_names: list[str]) -> list[dict]:
+    """Mixed-case renderings of legitimate names (L1 false-positive probe).
+
+    ``PayPal.com`` is the real domain (DNS is case-insensitive) and
+    ``JohnSmith``-style handles are ordinary usernames; neither is a spoof.
+    """
+    candidates: list[str] = []
+    for base in base_names:
+        label, _, rest = base.partition(".")
+        if label.isalpha() and rest:
+            candidates.append(f"{label.capitalize()}.{rest}")
+    for first, second in zip(_ASCII_WORDS, reversed(_ASCII_WORDS)):
+        candidates.append(first.capitalize() + second.capitalize())
+    rng.shuffle(candidates)
+    half = CASE_PROBE_TARGET // 2
+    domains = [c for c in candidates if "." in c][:half]
+    handles = [c for c in candidates if "." not in c][: CASE_PROBE_TARGET - half]
+    return [
+        {
+            "text": text,
+            "label": "benign",
+            "attack_type": "",
+            "num_substitutions": 0,
+            "base_name": "",
+        }
+        for text in domains + handles
+    ]
+
+
+def generate_stage_suite(output_path: Path | None = None) -> Path:
+    """Generate the stage-coverage suite CSV and return its path."""
+    settings = Settings()
+    unicode_data = UnicodeData(settings.unicode_dir)
+    unicode_data.load()
+    watchlist = Watchlist(settings.watchlist_path, unicode_data.skeleton)
+    watchlist.load()
+    rule_store = RegexRuleStore(settings.rules_path)
+    rule_store.load()
+    base_names = [entry.name for entry in watchlist.entries()]
+
+    rng = random.Random(STAGE_SUITE_SEED)
+    rows = _invisible_attacks(rng, base_names)
+    rows += _compat_attacks(rng, base_names)
+    rows += _punycode_attacks(rng, base_names, unicode_data, watchlist)
+    rows += _blocklist_attacks(rng, rule_store)
+    rows += _case_probe_benign(rng, base_names)
+
+    output_path = output_path or (
+        PROJECT_ROOT / "experiments" / "datasets" / "stage_suite.csv"
+    )
+    return _write_rows(output_path, rows)
+
+
 if __name__ == "__main__":
-    path = generate_dataset()
-    print(f"Dataset written to {path}")
+    print(f"Dataset written to {generate_dataset()}")
+    print(f"Stage suite written to {generate_stage_suite()}")

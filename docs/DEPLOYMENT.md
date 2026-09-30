@@ -78,8 +78,9 @@ python -m cli.main evaluate experiments/datasets/homoglyph_dataset.csv
 
 ```bash
 bash scripts/run_experiments.sh
-# regenerates the dataset (seed 42) and writes CSV + PNG artifacts to
-# experiments/results/
+# regenerates both datasets (core seed 42, stage suite seed 43) and writes
+# CSV + PNG artifacts to experiments/results/
+# (PYTHON_BIN=<path> selects another interpreter)
 ```
 
 ## 8. Manual LLM review (OpenCode Go)

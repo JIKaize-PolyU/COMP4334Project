@@ -46,8 +46,11 @@ apply to every commit; reviewers should reject PRs that violate them.
 - Unicode data files are downloaded only via
   `scripts/fetch_unicode_data.sh`; the version in `data/unicode/VERSION`
   must be cited in any experiment write-up.
-- The evaluation dataset is regenerated with the fixed seed (42); hand
-  edits to `homoglyph_dataset.csv` are forbidden.
+- Evaluation datasets are regenerated with their fixed seeds (core
+  dataset 42, stage-coverage suite 43); hand edits to
+  `homoglyph_dataset.csv` or `stage_suite.csv` are forbidden. Changes to
+  the suite must leave the core dataset unchanged (enforced by
+  `tests/unit/test_experiments.py`).
 - Generated artifacts (`experiments/results/`, `data/samples/`) are
   gitignored; scripts must be able to reproduce them from scratch.
 

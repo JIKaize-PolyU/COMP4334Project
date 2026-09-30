@@ -135,8 +135,10 @@ LOW = dashed grey underline (below the default display threshold).
 
 - Unicode data pinned to **16.0.0** (`data/unicode/VERSION`), fetched by
   `scripts/fetch_unicode_data.sh`.
-- Dataset (`experiments/datasets/homoglyph_dataset.csv`, 700 rows) is
-  generated deterministically (seed 42) by `experiments/datasets/generator.py`.
+- Core dataset (`experiments/datasets/homoglyph_dataset.csv`, 700 rows) is
+  generated deterministically (seed 42) by `experiments/datasets/generator.py`;
+  the stage-coverage suite (`stage_suite.csv`, 210 rows, seed 43) adds the
+  L1 and L4 attack families plus a mixed-case benign probe.
 - `scripts/run_experiments.sh` reproduces every CSV/PNG in
   `experiments/results/`.
 

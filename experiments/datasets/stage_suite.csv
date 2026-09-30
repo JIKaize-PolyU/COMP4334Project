@@ -1,0 +1,211 @@
+id,text,label,attack_type,num_substitutions,base_name
+1,apple﻿.com,attack,invisible_insertion,1,apple.com
+2,so⁠ny.com,attack,invisible_insertion,1,sony.com
+3,q⁠q.com,attack,invisible_insertion,1,qq.com
+4,gov.­uk,attack,invisible_insertion,1,gov.uk
+5,facebook.⁠com,attack,invisible_insertion,1,facebook.com
+6,nas­a.gov,attack,invisible_insertion,1,nasa.gov
+7,medium.co⁠m,attack,invisible_insertion,1,medium.com
+8,jd​.com,attack,invisible_insertion,1,jd.com
+9,kh​anacademy.org,attack,invisible_insertion,1,khanacademy.org
+10,tao​bao.com,attack,invisible_insertion,1,taobao.com
+11,chase.co‌m,attack,invisible_insertion,1,chase.com
+12,intel.c­om,attack,invisible_insertion,1,intel.com
+13,thegu­ardian.com,attack,invisible_insertion,1,theguardian.com
+14,citiban​k.com,attack,invisible_insertion,1,citibank.com
+15,p‌aypal.com,attack,invisible_insertion,1,paypal.com
+16,st‌udysphere.example,attack,invisible_insertion,1,studysphere.example
+17,spoti​fy.com,attack,invisible_insertion,1,spotify.com
+18,bloomberg.​com,attack,invisible_insertion,1,bloomberg.com
+19,m​edium.com,attack,invisible_insertion,1,medium.com
+20,khanacadem⁠y.org,attack,invisible_insertion,1,khanacademy.org
+21,nvidia‍.com,attack,invisible_insertion,1,nvidia.com
+22,forbes.c‌om,attack,invisible_insertion,1,forbes.com
+23,wh‍atsapp.com,attack,invisible_insertion,1,whatsapp.com
+24,paypa‍l.com,attack,invisible_insertion,1,paypal.com
+25,kak﻿ao.com,attack,invisible_insertion,1,kakao.com
+26,i­rs.gov,attack,invisible_insertion,1,irs.gov
+27,ex‍pedia.com,attack,invisible_insertion,1,expedia.com
+28,nytime﻿s.com,attack,invisible_insertion,1,nytimes.com
+29,t⁠encent.com,attack,invisible_insertion,1,tencent.com
+30,al‍ipay.com,attack,invisible_insertion,1,alipay.com
+31,whatsapp.co​m,attack,invisible_insertion,1,whatsapp.com
+32,git­lab.com,attack,invisible_insertion,1,gitlab.com
+33,hp.​com,attack,invisible_insertion,1,hp.com
+34,grab.⁠com,attack,invisible_insertion,1,grab.com
+35,sina.​com,attack,invisible_insertion,1,sina.com
+36,e​bay.com,attack,invisible_insertion,1,ebay.com
+37,octobank.exam​ple,attack,invisible_insertion,1,octobank.example
+38,w‍hatsapp.com,attack,invisible_insertion,1,whatsapp.com
+39,tiktok.co⁠m,attack,invisible_insertion,1,tiktok.com
+40,duckduckgo.co﻿m,attack,invisible_insertion,1,duckduckgo.com
+41,𝗀𝗆ail.𝖼om,attack,compatibility_form,3,gmail.com
+42,lin𝗄edin.c𝗈m,attack,compatibility_form,2,linkedin.com
+43,weibo.𝖼om,attack,compatibility_form,1,weibo.com
+44,jd.co𝐦,attack,compatibility_form,1,jd.com
+45,wellsfargo.c𝐨𝐦,attack,compatibility_form,2,wellsfargo.com
+46,pay𝚙a𝚕.com,attack,compatibility_form,2,paypal.com
+47,hsb𝖼.co𝗆,attack,compatibility_form,2,hsbc.com
+48,oｆfice.com,attack,compatibility_form,1,office.com
+49,amazoｎ.com,attack,compatibility_form,1,amazon.com
+50,duckduckgo.co𝗆,attack,compatibility_form,1,duckduckgo.com
+51,ｊd.com,attack,compatibility_form,1,jd.com
+52,sho𝗉ee.com,attack,compatibility_form,1,shopee.com
+53,taｏbao.com,attack,compatibility_form,1,taobao.com
+54,taob𝚊o.com,attack,compatibility_form,1,taobao.com
+55,pol𝐲u.edu.hk,attack,compatibility_form,1,polyu.edu.hk
+56,dropｂox.com,attack,compatibility_form,1,dropbox.com
+57,𝚋bc.co𝚖,attack,compatibility_form,2,bbc.com
+58,b𝐛𝐜.com,attack,compatibility_form,2,bbc.com
+59,yo𝗎t𝗎be.com,attack,compatibility_form,2,youtube.com
+60,cityu.ed𝚞.h𝚔,attack,compatibility_form,2,cityu.edu.hk
+61,discor𝖽.c𝗈𝗆,attack,compatibility_form,3,discord.com
+62,blｏｏmberg.ｃom,attack,compatibility_form,3,bloomberg.com
+63,ｉrs.goｖ,attack,compatibility_form,2,irs.gov
+64,oct𝐨bank.exampl𝐞,attack,compatibility_form,2,octobank.example
+65,uｓｐs.com,attack,compatibility_form,2,usps.com
+66,𝖼n𝗇.co𝗆,attack,compatibility_form,3,cnn.com
+67,gmail.co𝚖,attack,compatibility_form,1,gmail.com
+68,zo𝚘m.us,attack,compatibility_form,1,zoom.us
+69,roblox.c𝗈m,attack,compatibility_form,1,roblox.com
+70,epi𝐜games.com,attack,compatibility_form,1,epicgames.com
+71,orac𝚕e.com,attack,compatibility_form,1,oracle.com
+72,tencent.c𝚘m,attack,compatibility_form,1,tencent.com
+73,dh𝐥.com,attack,compatibility_form,1,dhl.com
+74,p𝐲pi.org,attack,compatibility_form,1,pypi.org
+75,zo𝐨m.us,attack,compatibility_form,1,zoom.us
+76,octo𝐛ank.example,attack,compatibility_form,1,octobank.example
+77,c𝚘𝚞rse𝚛a.org,attack,compatibility_form,3,coursera.org
+78,d𝚒𝚜cord.com,attack,compatibility_form,2,discord.com
+79,𝗇as𝖺.gov,attack,compatibility_form,2,nasa.gov
+80,nasa.𝗀ov,attack,compatibility_form,1,nasa.gov
+81,xn--albaba-qvf.com,attack,punycode_alabel,1,alibaba.com
+82,https://xn--uckduckgo-poj.com/verify,attack,punycode_alabel,1,duckduckgo.com
+83,xn--citbank-xnf.com,attack,punycode_alabel,1,citibank.com
+84,xn--d-qpb.com,attack,punycode_alabel,1,jd.com
+85,xn--twtter-qvf.xn--om-nmc,attack,punycode_alabel,2,twitter.com
+86,https://citibank.xn--m-zmb19a/claim,attack,punycode_alabel,2,citibank.com
+87,https://xn--up-foc.xn--om-nmc/login,attack,punycode_alabel,2,ups.com
+88,https://sina.xn--cm-jbc/,attack,punycode_alabel,1,sina.com
+89,xn--twitte-uof.com,attack,punycode_alabel,1,twitter.com
+90,https://ups.xn--m-rmb30b/,attack,punycode_alabel,2,ups.com
+91,xn--utlook-90e.com,attack,punycode_alabel,1,outlook.com
+92,xn--yutub-rce69o.com,attack,punycode_alabel,2,youtube.com
+93,https://xn--p-50b.com/account,attack,punycode_alabel,1,hp.com
+94,xn--epicgame-rhh.com,attack,punycode_alabel,1,epicgames.com
+95,kakao.xn--cm-jbc,attack,punycode_alabel,1,kakao.com
+96,alibaba.xn--cm-vbc,attack,punycode_alabel,1,alibaba.com
+97,163.xn--om-nmc,attack,punycode_alabel,1,163.com
+98,tiktok.xn--om-nmc,attack,punycode_alabel,1,tiktok.com
+99,https://xn--reddt-tbe.com/claim,attack,punycode_alabel,1,reddit.com
+100,https://xn--albaba-cze.com/verify,attack,punycode_alabel,1,alibaba.com
+101,https://xn--duckduckg-y1g.com/verify,attack,punycode_alabel,1,duckduckgo.com
+102,https://anthropic.xn--cm-fmc/account,attack,punycode_alabel,1,anthropic.com
+103,https://xn--octobnk-6fg.example/,attack,punycode_alabel,1,octobank.example
+104,https://booking.xn--om-nmc/account,attack,punycode_alabel,1,booking.com
+105,https://google.xn--cm-jbc/verify,attack,punycode_alabel,1,google.com
+106,https://xn--gtlab-eof.com/verify,attack,punycode_alabel,1,gitlab.com
+107,https://cloudflare.xn--om-nmc/,attack,punycode_alabel,1,cloudflare.com
+108,https://xn--cloudhven-5yh.example/account,attack,punycode_alabel,1,cloudhaven.example
+109,zoom.xn--s-3mb,attack,punycode_alabel,1,zoom.us
+110,cnn.xn--om-nmc,attack,punycode_alabel,1,cnn.com
+111,https://xn--walmt-7vev.com/account,attack,punycode_alabel,2,walmart.com
+112,xn--linkein-ysh.xn--cm-fmc,attack,punycode_alabel,2,linkedin.com
+113,xn--lernhub-2lf.example,attack,punycode_alabel,1,learnhub.example
+114,xn--hk-2bc.hk,attack,punycode_alabel,1,hku.hk
+115,xn--outlok-l0e.com,attack,punycode_alabel,1,outlook.com
+116,xn--cloudhaen-wji.example,attack,punycode_alabel,1,cloudhaven.example
+117,xn--microsft-4dg.com,attack,punycode_alabel,1,microsoft.com
+118,https://xn--tmll-63d.com/,attack,punycode_alabel,1,tmall.com
+119,apple.xn--cm-jbc,attack,punycode_alabel,1,apple.com
+120,xn--whatsa-10e92h.com,attack,punycode_alabel,2,whatsapp.com
+121,walletairdrop.net,attack,blocklist_literal,0,
+122,freegift-claim.com,attack,blocklist_literal,0,
+123,loginsecureverify.net,attack,blocklist_literal,0,
+124,https://login-secureverify.net/claim,attack,blocklist_literal,0,
+125,freegift-claim.net,attack,blocklist_literal,0,
+126,https://wallet-airdrop.net/claim,attack,blocklist_literal,0,
+127,login-secure-verify.com,attack,blocklist_literal,0,
+128,https://free-giftclaim.net/account,attack,blocklist_literal,0,
+129,login-secureverify.net,attack,blocklist_literal,0,
+130,login-secure-verify.net,attack,blocklist_literal,0,
+131,https://freegift-claim.net/verify,attack,blocklist_literal,0,
+132,https://walletairdrop.com/account,attack,blocklist_literal,0,
+133,https://free-giftclaim.com/verify,attack,blocklist_literal,0,
+134,https://wallet-airdrop.io/claim,attack,blocklist_literal,0,
+135,https://login-secure-verify.com/claim,attack,blocklist_literal,0,
+136,wallet-airdrop.io,attack,blocklist_literal,0,
+137,https://walletairdrop.io/account,attack,blocklist_literal,0,
+138,https://freegiftclaim.com/claim,attack,blocklist_literal,0,
+139,https://loginsecureverify.net/verify,attack,blocklist_literal,0,
+140,loginsecureverify.com,attack,blocklist_literal,0,
+141,https://aattacker.com/verify,attack,blocklist_literal,0,
+142,https://walletairdrop.net/,attack,blocklist_literal,0,
+143,freegiftclaim.net,attack,blocklist_literal,0,
+144,https://loginsecure-verify.net/,attack,blocklist_literal,0,
+145,https://free-gift-claim.net/,attack,blocklist_literal,0,
+146,https://wallet-airdrop.com/account,attack,blocklist_literal,0,
+147,https://loginsecure-verify.com/verify,attack,blocklist_literal,0,
+148,wallet-airdrop.com,attack,blocklist_literal,0,
+149,aattacker.com,attack,blocklist_literal,0,
+150,walletairdrop.com,attack,blocklist_literal,0,
+151,f r e e - g i f t - c l a i m . c o m,attack,blocklist_spaced,0,
+152,l o g i n - s e c u r e v e r i f y . c o m,attack,blocklist_spaced,0,
+153,w a l l e t a i r d r o p . n e t,attack,blocklist_spaced,0,
+154,a a t t a c k e r . c o m,attack,blocklist_spaced,0,
+155,f r e e g i f t - c l a i m . c o m,attack,blocklist_spaced,0,
+156,f r e e g i f t c l a i m . c o m,attack,blocklist_spaced,0,
+157,w a l l e t a i r d r o p . c o m,attack,blocklist_spaced,0,
+158,f r e e - g i f t c l a i m . n e t,attack,blocklist_spaced,0,
+159,l o g i n - s e c u r e v e r i f y . n e t,attack,blocklist_spaced,0,
+160,w a l l e t a i r d r o p . i o,attack,blocklist_spaced,0,
+161,l o g i n - s e c u r e - v e r i f y . c o m,attack,blocklist_spaced,0,
+162,f r e e g i f t c l a i m . n e t,attack,blocklist_spaced,0,
+163,f r e e - g i f t c l a i m . c o m,attack,blocklist_spaced,0,
+164,l o g i n - s e c u r e - v e r i f y . n e t,attack,blocklist_spaced,0,
+165,l o g i n s e c u r e v e r i f y . c o m,attack,blocklist_spaced,0,
+166,l o g i n s e c u r e - v e r i f y . c o m,attack,blocklist_spaced,0,
+167,f r e e - g i f t - c l a i m . n e t,attack,blocklist_spaced,0,
+168,l o g i n s e c u r e - v e r i f y . n e t,attack,blocklist_spaced,0,
+169,l o g i n s e c u r e v e r i f y . n e t,attack,blocklist_spaced,0,
+170,f r e e g i f t - c l a i m . n e t,attack,blocklist_spaced,0,
+171,Cloudflare.com,benign,,0,
+172,Dell.com,benign,,0,
+173,Zoom.us,benign,,0,
+174,Grab.com,benign,,0,
+175,Dhl.com,benign,,0,
+176,Paysphere.example,benign,,0,
+177,Doordash.com,benign,,0,
+178,Naver.com,benign,,0,
+179,Nasa.gov,benign,,0,
+180,Whatsapp.com,benign,,0,
+181,Ebay.com,benign,,0,
+182,Bankofamerica.com,benign,,0,
+183,Irs.gov,benign,,0,
+184,Outlook.com,benign,,0,
+185,Booking.com,benign,,0,
+186,Bloomberg.com,benign,,0,
+187,Chase.com,benign,,0,
+188,Expedia.com,benign,,0,
+189,Gitlab.com,benign,,0,
+190,Bing.com,benign,,0,
+191,ZephyrWillow,benign,,0,
+192,CascadeHarbor,benign,,0,
+193,YonderEmber,benign,,0,
+194,SableRocket,benign,,0,
+195,RocketSable,benign,,0,
+196,QuartzAurora,benign,,0,
+197,IronwoodHelix,benign,,0,
+198,HarborCascade,benign,,0,
+199,EclipseLagoon,benign,,0,
+200,UplandSummit,benign,,0,
+201,TundraPioneer,benign,,0,
+202,MeridianDelta,benign,,0,
+203,BreezeOnyx,benign,,0,
+204,RidgeVelvet,benign,,0,
+205,PioneerTundra,benign,,0,
+206,MeadowBasalt,benign,,0,
+207,HelixIronwood,benign,,0,
+208,DriftwoodFalcon,benign,,0,
+209,WillowZephyr,benign,,0,
+210,BasaltMeadow,benign,,0,
