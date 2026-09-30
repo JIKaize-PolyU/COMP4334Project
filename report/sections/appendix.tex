@@ -1,0 +1,81 @@
+\section{Reproducing the results}
+\label{app:repro}
+
+From the repository root:
+
+\begin{verbatim}
+conda env create -f environment.yml && conda activate comp4334-homoglyph
+pip install -e .
+bash scripts/fetch_unicode_data.sh      # pins Unicode 16.0.0
+python -m pytest tests -q               # 96 tests
+bash scripts/run_experiments.sh         # datasets + all CSV/PNG results
+python -m cli.main evaluate experiments/datasets/homoglyph_dataset.csv
+\end{verbatim}
+
+The script writes \filepath{method_comparison.csv},
+\filepath{attack_strength.csv}, \filepath{ablation.csv}, and
+\filepath{variant_detection.csv} to \filepath{experiments/results/}; every
+number in Section~\ref{sec:results} is taken from these files. The demo
+runs with \texttt{bash scripts/run\_service.sh}, a static server for
+\filepath{examples/demo_site/}, and the unpacked extension
+(\filepath{docs/DEPLOYMENT.md}).
+
+\section{Example per variant family}
+\label{app:examples}
+
+\begin{table}[H]
+\centering
+\small
+\caption{One generated example per family and the full pipeline's verdict.
+Boxed codes stand for invisible characters.}
+\label{tab:examples}
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+Family & Example & Imitates / note & Verdict \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Core dataset}} \\
+Latin + Cyrillic       & \spTmallCyr        & \spec{tmall.com}; \cp{0441} & HIGH \\
+Latin + Greek          & \spCuhkGrk         & \spec{cuhk.edu.hk}; \cp{03C5} & HIGH \\
+multi-script mix       & \spHkuMixed        & \spec{hku.hk}; \cp{04BB}, \cp{03C5} & HIGH \\
+same-script look-alike & \spSonyGamma       & \spec{sony.com}; \cp{0263} LATIN SMALL LETTER GAMMA & HIGH \\
+                       & \spSalesforceLongS & \spec{salesforce.com}; \cp{017F} LONG S & MEDIUM \\
+unmapped cross-script  & \spNetflixTse      & \spec{netflix.com}; \cp{0446} has no confusables entry & MEDIUM \\
+multi-char sequence    & \spTrnall          & \spec{tmall.com}; \spec{rn} for \spec{m} & LOW \\
+benign                 & \spPeking, \spSamsung, \spSberbank, \spAthina & Han, Hangul, Cyrillic, Greek & LOW \\
+                       & \spec{ember-blog.example} & ASCII with hyphen & LOW \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Stage-coverage suite}} \\
+invisible insertion    & \spSonyWj          & \spec{sony.com}; \cp{2060} WORD JOINER & MEDIUM \\
+compatibility form     & \spGmailMath       & \spec{gmail.com}; mathematical sans-serif letters & MEDIUM \\
+                       & \spOfficeFull      & \spec{office.com}; \cp{FF46} fullwidth f & MEDIUM \\
+punycode A-label       & \spAlibabaPuny     & decodes to \spAlibabaDecoded{} (\cp{0456}) & HIGH \\
+blocklist, literal     & \spLureLiteral     & seed rule 2 & HIGH \\
+blocklist, spaced      & \spLureSpaced      & seed rule 4 after whitespace removal & HIGH \\
+benign, mixed case     & \spCloudflareCase  & the genuine domain & MEDIUM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Team contributions}
+\label{app:team}
+
+\todo{fill in each member's contribution and confirm that every member
+presented in Week 13.}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Member & Main contributions \\
+\midrule
+JI Kaize      & \todo{} \\
+ZHONG Yuanyi  & \todo{} \\
+FANG Xinran   & \todo{} \\
+WU Shihui     & \todo{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\todo{check whether the course requires a statement on the use of
+generative AI tools, and add it here if so.}

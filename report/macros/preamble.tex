@@ -1,0 +1,107 @@
+% ----------------------------------------------------------------------
+% Preamble: packages, fonts, colors, and authoring macros.
+% Compile with XeLaTeX (see ../latexmkrc). Only packages shipped with a
+% minimal TeX Live / TinyTeX install are used, so every teammate (and
+% Overleaf) can build the report without extra installs.
+% ----------------------------------------------------------------------
+
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{caption,subcaption}
+\usepackage{float,placeins}
+\usepackage{etoolbox,xspace}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+
+% ---------------------------------------------------------------- Fonts
+% Each family falls back to a TeX-bundled font when the system font is
+% missing. Specimens (spoofed strings) need broad script coverage: the
+% mono family covers Latin/Greek/Cyrillic/IPA, the wide family covers
+% Han/Kana/Hangul and fullwidth forms, the math family covers the
+% Mathematical Alphanumeric Symbols block.
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}}
+\IfFontExistsTF{Menlo}
+  {\setmonofont{Menlo}[Scale=MatchLowercase]}
+  {\IfFontExistsTF{DejaVu Sans Mono}
+    {\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}}
+\IfFontExistsTF{Arial Unicode MS}
+  {\newfontfamily\widefont{Arial Unicode MS}[Scale=MatchLowercase]}
+  {\IfFontExistsTF{Noto Sans CJK SC}
+    {\newfontfamily\widefont{Noto Sans CJK SC}[Scale=MatchLowercase]}
+    {\newcommand{\widefont}{\ttfamily}}}
+\IfFontExistsTF{STIX Two Math}
+  {\setmathfont{STIX Two Math}
+   \newfontfamily\mathalnumfont{STIX Two Math}[Scale=MatchLowercase]}
+  {\setmathfont{Latin Modern Math}
+   \newfontfamily\mathalnumfont{Latin Modern Math}[Scale=MatchLowercase]}
+
+% --------------------------------------------------------------- Colors
+% Risk colors follow the extension's highlight classes.
+\definecolor{linkblue}{HTML}{1D4ED8}
+\definecolor{riskhigh}{HTML}{DC2626}
+\definecolor{riskmedium}{HTML}{B45309}
+\definecolor{risklow}{HTML}{64748B}
+\definecolor{todored}{HTML}{E00000}
+\definecolor{muted}{HTML}{94A3B8}
+
+% ------------------------------------------------------ Authoring marks
+% Red marks are for the team: every one must be resolved before
+% submission. Search the sources for "\todo" and "\unsure".
+\newcommand{\todo}[1]{\textcolor{todored}{\textbf{[TODO:}~#1\textbf{]}}}
+\newcommand{\unsure}[1]{\textcolor{todored}{#1}}
+
+% ------------------------------------------------------------ Specimens
+\newcommand{\spec}[1]{\mbox{\texttt{#1}}}             % spoofed/benign string
+\newcommand{\widespec}[1]{{\widefont #1}}               % Han/Kana/Hangul/fullwidth
+\newcommand{\mathspec}[1]{{\mathalnumfont #1}}          % math alphanumerics
+\newcommand{\cp}[1]{\mbox{\texttt{U+#1}}}               % code point label
+% Rule ids and paths may break after "_", "/", ".", or "-".
+\newcommand{\rulename}[1]{\nolinkurl{#1}}               % finding/rule id
+\newcommand{\filepath}[1]{\nolinkurl{#1}}               % repository path
+% Visible stand-in for an invisible character inside a specimen.
+\newcommand{\invis}[1]{{\setlength{\fboxsep}{0.6pt}\textcolor{riskmedium}{%
+  \raisebox{0.1ex}{\fbox{\tiny\texttt{#1}}}}}}
+
+% ---------------------------------------------------------- Risk badges
+\newcommand{\riskbadge}[2]{{\setlength{\fboxsep}{1.5pt}%
+  \colorbox{#1}{\textcolor{white}{\footnotesize\textbf{\,#2\,}}}}}
+\newcommand{\HIGH}{\riskbadge{riskhigh}{HIGH}\xspace}
+\newcommand{\MEDIUM}{\riskbadge{riskmedium}{MEDIUM}\xspace}
+\newcommand{\LOW}{\riskbadge{risklow}{LOW}\xspace}
+
+% --------------------------------------------------------- Table helpers
+\newcommand{\z}{\textcolor{muted}{0}}                   % de-emphasized zero
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{0.95cm}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------- Figure placeholder
+% \figslot{<path stem>}{<box height>}{<what the figure must show>}
+% Renders <path stem>.pdf or .png when the file exists; otherwise draws a
+% red placeholder box describing the required content.
+\newcommand{\figslot}[3]{%
+  \IfFileExists{#1.pdf}{\includegraphics[width=\linewidth]{#1.pdf}}{%
+  \IfFileExists{#1.png}{\includegraphics[width=\linewidth]{#1.png}}{%
+    {\setlength{\fboxrule}{0.8pt}%
+     \fcolorbox{todored}{white}{%
+       \parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+         \centering\color{todored}\textbf{PLACEHOLDER}\\[2pt]
+         {\footnotesize\nolinkurl{#1}\texttt{.\{pdf,png\}}}\\[6pt]
+         \parbox{0.92\linewidth}{\centering\footnotesize #3}}}}}}}
+
+% ------------------------------------------------------------- Captions
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[sub]{font=footnotesize,justification=centering}
+
+% URLs, paths, and rule ids may break after these separators.
+\def\UrlBreaks{\do\/\do-\do.\do_\do=\do?\do&\do+}
+\urlstyle{tt}
+
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2.5em}

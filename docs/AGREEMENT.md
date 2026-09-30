@@ -17,7 +17,8 @@ apply to every commit; reviewers should reject PRs that violate them.
 
 - No flat dumping of files. Top-level modules: `src/unicode_detector/`,
   `service/`, `cli/`, `extension/`, `experiments/`, `examples/`,
-  `tests/`, `scripts/`, `data/`, `docs/`.
+  `tests/`, `scripts/`, `data/`, `docs/`, `report/` (final report
+  LaTeX sources; build output stays in `report/build/`).
 - Detection stages live one-per-file in `src/unicode_detector/pipeline/`;
   shared utilities live in `src/unicode_detector/core/`. New detection
   capability = new stage file, never an if-branch inside another stage.

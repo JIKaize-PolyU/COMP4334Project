@@ -27,6 +27,7 @@ entry points:
 | `data/` | Unicode data files, watchlist, generated samples |
 | `scripts/` | Setup and reproduction shell scripts |
 | `docs/` | Architecture, changelog, deployment, team agreement |
+| `report/` | Final project report (XeLaTeX workspace; build with `latexmk` inside `report/`) |
 
 ## Quickstart
 

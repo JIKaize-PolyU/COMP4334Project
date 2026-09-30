@@ -1,0 +1,221 @@
+\section{Implementation}
+\label{sec:impl}
+
+The system is written in Python~3.11 (detection core, service, CLI,
+experiments) and plain JavaScript without a build step (extension). This
+section follows the architecture of Figure~\ref{fig:arch-system} from the
+core outwards.
+
+% ----------------------------------------------------------------------
+\subsection{Repository and engineering conventions}
+\label{sec:impl-repo}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Repository layout.}
+\label{tab:repo}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Path & Contents \\
+\midrule
+\filepath{src/unicode_detector/pipeline/} & One file per stage (\filepath{stage_normalization.py}, \dots, \filepath{stage_risk.py}), the stage protocol, and the factory that wires the default chain \\
+\filepath{src/unicode_detector/core/} & Shared modules: Unicode data, character metadata, IDNA decoding, watchlist, rule store, models, metrics, configuration \\
+\filepath{src/unicode_detector/review/} & Manual LLM review: HTTP client, prompt builder, orchestration \\
+\filepath{service/} & FastAPI application, REST routers, Jinja2 admin pages \\
+\filepath{extension/} & Chrome MV3 extension: content scripts, service worker, popup, options \\
+\filepath{cli/} & Typer command-line interface \\
+\filepath{experiments/} & Dataset generator, method comparison, ablation, per-variant table \\
+\filepath{examples/demo_site/} & Local demo site with synthetic brands \\
+\filepath{tests/} & Unit and integration tests (pytest) \\
+\filepath{data/}, \filepath{scripts/} & Pinned Unicode files, watchlist, blocklist; setup and reproduction scripts \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The team agreement (\filepath{docs/AGREEMENT.md}) fixed a few rules that
+kept four contributors consistent: every artifact is in English; a new
+detection capability is a new stage file and never a branch inside an
+existing stage; the extension holds no detection logic; public functions
+carry type hints and docstrings; every module ships with unit tests; and
+the full test suite must pass before a commit. Unicode data files are only
+downloaded through \filepath{scripts/fetch_unicode_data.sh}, which records
+the version.
+
+% ----------------------------------------------------------------------
+\subsection{Detection core}
+\label{sec:impl-core}
+
+\paragraph{Pipeline skeleton.} \filepath{pipeline/base.py} defines a
+\texttt{PipelineStage} protocol (a name and a \texttt{run(ctx)} method)
+and a mutable \texttt{PipelineContext} that carries the original string,
+the normalized form, per-character metadata, the scripts present, the
+skeleton, the matched trusted name, the findings, and the verdict. The
+\texttt{DetectionPipeline} runs the stages in order and returns an
+\texttt{AnalysisResult} (Pydantic model). Before returning, it merges all
+positional findings into one \emph{variant row} per suspicious character:
+the character, its code point and Unicode name, the ASCII character it
+imitates, and every rule that caught it. The hover card and the admin
+dashboard render these rows directly. A factory builds the default chain
+and loads the shared stores once; the service, the CLI, and the experiments
+all call it, so every entry point runs identical code.
+
+\paragraph{Unicode data.} \filepath{core/unicode_data.py} parses the two
+pinned files at start-up. From \filepath{confusables.txt} (6,355 mappings)
+it keeps the 4,302 single-code-point targets in a dictionary; the first
+mapping per source wins, as the file lists the preferred prototype first.
+\filepath{Scripts.txt} becomes three parallel arrays of range starts, range
+ends, and script names (2,253 ranges); a script lookup is a binary search.
+The skeleton function applies the dictionary character by character until
+nothing changes, with a cap of four passes. Python's standard
+\texttt{unicodedata} module supplies NFKC, case folding, general
+categories, and character names~\citep{pyunicodedata}; it has no Script
+property, which is why we parse \filepath{Scripts.txt} ourselves.
+
+\paragraph{IDNA decoding.} \filepath{core/idna.py} treats an input as
+domain-like if it contains no whitespace and its host has a dot. It
+extracts the host (dropping scheme, credentials, port, and path) and
+decodes each \spec{xn--} label with Python's built-in \texttt{idna} codec,
+which implements IDNA2003~\citep{rfc3490}. Non-domain inputs such as
+usernames pass through unchanged.
+
+\paragraph{Watchlist and blocklist stores.} The watchlist
+(\filepath{data/watchlist/trusted_names.csv}) holds 121 names: 115 from
+public top-domain rankings and 6 synthetic demo brands such as
+\spec{octobank.example}. It keeps a skeleton index, rebuilt on every edit,
+so a match is one dictionary lookup. The blocklist
+(\filepath{regex_rules.json}) stores rules with an id, pattern,
+description, and enabled flag; patterns are validated on insert and
+matched with the third-party \texttt{regex} module. Four seed rules cover
+the demo lures. Both stores are thread-safe, since the service edits them
+while analyses are running.
+
+% ----------------------------------------------------------------------
+\subsection{Local service and admin backend}
+\label{sec:impl-service}
+
+\filepath{service/main.py} builds the FastAPI application, loads the
+pipeline once, and binds to \spec{127.0.0.1} only. CORS is permissive
+because the service worker calls it from arbitrary page origins; this is
+acceptable only because the service is unreachable from the network.
+Table~\ref{tab:api} lists the REST API. The admin pages are rendered with
+Jinja2 and use the same API a third-party client would.
+
+\begin{table}[H]
+\centering
+\small
+\caption{REST API under \texttt{/api/v1}.}
+\label{tab:api}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+Method & Path & Purpose \\
+\midrule
+POST   & \texttt{/analyze}            & Analyze a batch of strings; results keep request order \\
+GET    & \texttt{/health}             & Status, Unicode version, stage names, store sizes, LLM configured \\
+GET/POST & \texttt{/watchlist}        & List or add trusted names (409 on duplicates) \\
+POST   & \texttt{/watchlist/bulk}     & Bulk import \\
+DELETE & \texttt{/watchlist/\{name\}} & Remove a trusted name \\
+GET/POST & \texttt{/rules}            & List or add blocklist rules (422 on invalid patterns) \\
+PATCH/DELETE & \texttt{/rules/\{id\}} & Enable/disable or delete a rule \\
+POST   & \texttt{/rules/test}         & Try a pattern against sample text before saving \\
+POST   & \texttt{/llm-review}         & Manual LLM second opinion on one string (503 when unavailable) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \emph{dashboard} shows the pipeline stages, the Unicode version, the
+store sizes, and the LLM status, and offers a quick-test box that renders a
+full analysis with the variant table. The \emph{watchlist} and \emph{rules}
+pages provide create/delete operations, bulk import, and a live pattern
+tester. An \emph{architecture} page explains the system to demo visitors.
+Edits take effect on the next analysis without a restart. The service has
+no authentication; \filepath{docs/DEPLOYMENT.md} states that it must never
+be exposed beyond the local machine.
+
+% ----------------------------------------------------------------------
+\subsection{Chrome extension}
+\label{sec:impl-extension}
+
+The extension requests the \texttt{storage} and \texttt{activeTab}
+permissions and a single host permission,
+\nolinkurl{http://127.0.0.1:8000/*}.
+
+\paragraph{Collector} (\filepath{content/collector.js}). On page load it
+collects three candidate classes, matching the proposal: the \texttt{href}
+of every anchor (\emph{link targets}); anchor text that looks like a URL
+or domain, plus leaf text elements of at most 100 characters that do
+(\emph{visible URLs}); and elements with common username markers such as
+\texttt{.username} or \texttt{[class*='author']}, at most 64 characters
+(\emph{usernames}). Duplicates are removed. Chrome serializes an anchor's
+\texttt{href} with an ASCII host, so a Unicode link target arrives as an
+\spec{xn--} A-label; this is why L1 decodes punycode first. Pages on a
+site whitelist (by default the admin backend itself) are skipped, and a
+page can request a rescan after changing its content.
+
+\paragraph{Service worker} (\filepath{background/service_worker.js}). It is
+the only component that performs HTTP requests. It posts up to 200 strings
+per batch to \texttt{/analyze} with a 3-second timeout and resolves any
+error to an ``offline'' result, which leaves the page untouched. Popup
+health checks (3-second timeout) and LLM review requests (45-second
+timeout) go through the same worker.
+
+\paragraph{Highlighter} (\filepath{content/highlighter.js}). Strings at or
+above the minimum risk level (MEDIUM by default) receive a red outline and
+fill (HIGH) or an amber outline (MEDIUM). Hovering opens a card with the
+risk badge, the analyzed text with the triggering characters marked, the
+impersonation target if any, and a table of variant rows (character, code
+point, imitated character, catching rules). For a blocklist hit the card
+states ``Known malicious address'' and the matching rule, since
+per-character rows mean nothing there. The card ends with the ``Ask LLM''
+button.
+
+\paragraph{Popup and options.} The popup shows the service status, the
+number of flagged strings and the highest risk on the current page, an
+on/off toggle, a rescan button, a one-click whitelist button, and a link to
+the admin page. The options page sets the server URL, the minimum risk to
+highlight, and the site whitelist.
+
+% ----------------------------------------------------------------------
+\subsection{Manual LLM second opinion}
+\label{sec:impl-llm}
+
+The review module (\filepath{src/unicode_detector/review/}) calls an
+OpenAI-compatible chat endpoint of OpenCode Go; the default model is
+\texttt{deepseek-v4.1-flash}. The prompt contains the full flagged string,
+its normalized form, the verdict, the impersonation target, the skeleton,
+the scripts, every finding with its evidence, every variant row, and the
+page context (URL and title, each capped at 200 characters, the role of
+the string, and up to 300 characters of surrounding text). The system
+prompt demands a JSON object \texttt{\{"dangerous": bool, "explanation":
+str\}} and an explanation of at most three lines, which the service also
+enforces by truncation. The client retries once on HTTP 429, 502, or 503
+and strips Markdown fences around the JSON. The API key lives in a local,
+git-ignored \filepath{.env} file and never reaches the extension. Any
+failure returns HTTP 503 and the card shows ``unavailable''; detection is
+unaffected. \todo{add the model/provider version actually used for the
+demo screenshots.}
+
+% ----------------------------------------------------------------------
+\subsection{CLI, experiment harness, and tests}
+\label{sec:impl-cli}
+
+The Typer CLI offers \texttt{check} (one string, human-readable report,
+exit code 1 on HIGH), \texttt{batch} (one string per line, optional JSONL
+output), and \texttt{evaluate} (precision, recall, F1, and FPR over a
+labeled CSV). The experiment harness has four modules: the dataset
+generator; \filepath{runner.py} (methods A0--D and grouping by attack
+strength); \filepath{ablation.py} (variants $-$L1 to $-$L4, where the L1
+passthrough control lives); and \filepath{variant_table.py} (every family
+against every method and variant). One script reproduces all artifacts.
+
+The test suite has 96 pytest cases, 55 unit tests and 41 integration
+tests. Unit tests cover each core module and stage, the prompt contract,
+review error handling with a mocked client, and the experiment code,
+including an unchanged regeneration of the core dataset. Integration
+tests drive the REST API through FastAPI's test client and the CLI through
+Typer's runner. One integration test parses the three demo pages with a
+Python mirror of the collector's extraction rules, including Chrome's
+A-label canonicalization of \texttt{href}, and asserts the expected verdict
+for each of the 27 demo candidates, so the demo cannot drift away from the
+detector. Tests redirect every writable store to a temporary directory and
+never touch the seed data.

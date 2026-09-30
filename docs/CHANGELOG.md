@@ -29,6 +29,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Per-variant detection table (`experiments/evaluation/variant_table.py`
   -> `variant_detection.csv`): every attack/benign family against every
   method and ablation variant.
+- Final report draft in `report/` (XeLaTeX, build with `latexmk` inside
+  `report/`); architecture diagrams and demo screenshots are
+  placeholders, and every open item is marked in red.
 
 ### Changed
 - The automatic pipeline drops the placeholder BERT stage; the manual

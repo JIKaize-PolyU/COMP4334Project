@@ -1,0 +1,9 @@
+# latexmk configuration for the final report.
+# Build from inside report/:   latexmk
+# Clean build products:        latexmk -C
+# XeLaTeX is required: homoglyph specimens need Unicode-aware fonts.
+$pdf_mode = 5;
+$out_dir = 'build';
+$aux_dir = 'build';
+$bibtex_use = 2;
+@default_files = ('main.tex');

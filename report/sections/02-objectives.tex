@@ -1,0 +1,68 @@
+\section{Objectives}
+\label{sec:objectives}
+
+The overall goal is to warn a user, at the moment they read an identifier
+on a web page, that the identifier visually impersonates a trusted name,
+and to keep legitimate multilingual identifiers free of warnings. Following
+our proposal, we split this goal into five objectives.
+
+\begin{description}
+  \item[O1 -- Layered, explainable detector.] Implement a detector based on
+        UTS~\#39 (normalization, script-mixing analysis, confusable skeleton
+        matching against trusted names) whose output names the suspicious
+        characters and the rule that fired. Users can extend it with their
+        own regex rules.
+  \item[O2 -- Detection where the user reads.] Deliver the detector as a
+        local Chrome extension that highlights link targets, visible URLs,
+        and usernames, backed by a local service, with the same core
+        driving a command-line evaluation tool.
+  \item[O3 -- Controlled dataset.] Build a labeled dataset of about 700
+        strings: homoglyph attacks on trusted names plus legitimate
+        multilingual names that a naive non-ASCII filter would wrongly flag.
+  \item[O4 -- Quantitative evaluation.] Report precision, recall, F1, and
+        false-positive rate per layer and combined, against a non-ASCII
+        baseline, and attribute detection to individual stages.
+  \item[O5 -- Demonstration.] Demonstrate the extension on a local demo
+        site that uses synthetic brands, with one representative case per
+        pipeline stage.
+\end{description}
+
+The evaluation answers three research questions:
+
+\begin{description}
+  \item[RQ1] How do a naive non-ASCII filter, script mixing alone, skeleton
+        matching alone, and the combined pipeline compare on the same
+        controlled data?
+  \item[RQ2] Which attack variants does each stage intercept, and how much
+        does each stage contribute when it is removed?
+  \item[RQ3] What does the detector cost legitimate users, measured as
+        false alarms on multilingual and mixed-case benign names?
+\end{description}
+
+\paragraph{Scope.} The team agreed on the following exclusions at the start
+of the project (\filepath{docs/AGREEMENT.md}, Section~7): no training of
+machine-learning models, no performance or scalability experiments, no
+fine-grained threshold sweeps (the verdict keeps three levels), and no
+crawling of, or testing against, live websites. The demonstration uses a
+local synthetic site only.
+
+\paragraph{Changes since the proposal.}
+\begin{itemize}
+  \item The proposal mentioned an optional lightweight BERT classifier behind
+        the same interface. We replaced that slot with a \emph{manual} LLM
+        second opinion: the user can ask for a context-aware verdict on one
+        highlighted string, and the answer never changes the rule-based
+        risk level (Section~\ref{sec:impl-llm}).
+  \item The user regex rules promised in the proposal became a dedicated
+        stage (L4) that acts as a blocklist for known-malicious literal
+        addresses, including spaced-out re-posts, because some lures
+        contain no look-alike characters at all.
+  \item \unsure{The proposal described attacks ``over synthetic brand
+        names''. The generated attacks target the watchlist, which holds 115
+        public top-domain names and 6 synthetic brands; these names are used
+        as strings only and no live site is contacted. The demo site uses
+        synthetic brands only.} \todo{team to confirm this wording.}
+  \item We added a 210-string stage-coverage suite next to the 700-string
+        core dataset, so that every stage, including L1 and L4, is exercised
+        by at least one attack family.
+\end{itemize}

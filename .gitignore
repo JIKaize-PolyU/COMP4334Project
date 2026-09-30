@@ -30,6 +30,9 @@ experiments/results/*.csv
 experiments/results/*.png
 data/samples/*.csv
 
+# LaTeX build output (report sources are tracked, build products are not)
+report/build/
+
 # Extension temp files
 extension/**/*.log
 node_modules/

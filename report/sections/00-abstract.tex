@@ -1,0 +1,21 @@
+% Abstract (about 200 words).
+Unicode allows two different strings to look the same on screen. A domain
+such as \spPaypalCyr, which contains two Cyrillic letters, is visually
+indistinguishable from \spPaypal, and browsers only police how such names
+appear in the address bar. We built a detector that highlights look-alike
+identifiers where users actually read them: link targets, visible URLs, and
+usernames inside web pages. One Python core implements a five-stage pipeline
+based on Unicode Technical Standard \#39: normalization with punycode
+decoding, script-mixing analysis, confusable-skeleton matching against a
+watchlist of trusted names, a user-managed regex blocklist, and a
+LOW/MEDIUM/HIGH verdict that names the exact characters and rules involved.
+The same core runs behind a FastAPI service bound to localhost, a Chrome
+Manifest~V3 extension that contains no detection logic, and a command-line
+evaluation tool. On a controlled dataset of 700 strings with multilingual
+hard negatives, the full pipeline reaches 98.9\% precision, 90.0\% recall,
+and a 1.3\% false-positive rate; a naive non-ASCII filter reaches 79.0\%,
+89.5\%, and 31.7\%. A 210-string stage-coverage suite and a four-way
+ablation show which stage stops which variant family. They also expose the
+main weaknesses: multi-character look-alikes such as \spRnicrosoft{} pass
+every stage, and legitimate mixed-case names trigger the normalization
+warning.

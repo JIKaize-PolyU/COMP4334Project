@@ -1,0 +1,112 @@
+% ----------------------------------------------------------------------
+% Specimen strings used in the report.
+%
+% Every non-ASCII character is written with XeTeX's ^^^^xxxx (4 hex
+% digits) or ^^^^^^xxxxxx (6 hex digits) notation, lowercase hex only.
+% Reasons: (1) a Cyrillic "a" is indistinguishable from a Latin "a" in an
+% editor, so literal homoglyphs in the sources invite silent "typo fixes";
+% (2) the repository is English-only (docs/AGREEMENT.md), so non-Latin
+% benign specimens are encoded here instead of typed into the prose.
+% All specimens are taken from the generated datasets or the demo site.
+% ----------------------------------------------------------------------
+
+% --- The four-line motivating example (Introduction) ------------------
+\newcommand{\spPaypal}{\spec{paypal.com}}
+% p, CYRILLIC SMALL LETTER A (U+0430), y, p, U+0430, l
+\newcommand{\spPaypalCyr}{\spec{p^^^^0430yp^^^^0430l.com}}
+% the A-label Chrome emits for \spPaypalCyr
+\newcommand{\spPaypalPuny}{\spec{xn--pypl-53dc.com}}
+% r + n imitating m (pure ASCII)
+\newcommand{\spRnicrosoft}{\spec{rnicrosoft.com}}
+% FULLWIDTH LATIN SMALL LETTERS p a y p a l (U+FF50 U+FF41 U+FF59 ...)
+\newcommand{\spPaypalFull}{\mbox{\widespec{^^^^ff50^^^^ff41^^^^ff59^^^^ff50^^^^ff41^^^^ff4c}\texttt{.com}}}
+
+% --- Zheng (2017) whole-script example ------------------------------
+% CYRILLIC a (0430), er (0440), er (0440), PALOCHKA (04CF), ie (0435)
+\newcommand{\spAppleCyr}{\spec{^^^^0430^^^^0440^^^^0440^^^^04cf^^^^0435.com}}
+\newcommand{\spAppleAlabel}{\spec{xn--80ak6aa92e.com}}
+\newcommand{\spPalochka}{\spec{^^^^04cf}}
+
+% --- Demo-site cases (examples/demo_site/spoofed.html) -----------------
+% GREEK SMALL LETTER OMICRON (U+03BF) twice
+\newcommand{\spGoogleGrk}{\spec{g^^^^03bf^^^^03bfgle.com}}
+% CYRILLIC SMALL LETTER A (U+0430)
+\newcommand{\spAmazonCyr}{\spec{^^^^0430mazon.com}}
+% CYRILLIC SMALL LETTER O (U+043E) in the synthetic brand
+\newcommand{\spOctobankCyr}{\spec{^^^^043ectobank.example}}
+\newcommand{\spSupportOctobankCyr}{\spec{support\_^^^^043ectobank}}
+% CYRILLIC ER (U+0440) and A (U+0430); imitates no watchlist name
+\newcommand{\spSecurePayment}{\spec{secure-^^^^0440^^^^0430yment.example}}
+% ZERO WIDTH SPACE (U+200B) between d and m, shown as a visible box
+\newcommand{\spAdminZwsp}{\spec{ad\invis{200B}min}}
+\newcommand{\spAattacker}{\spec{aattacker.com}}
+\newcommand{\spAattackerSpaced}{\spec{a a t t a c k e r . c o m}}
+\newcommand{\spFreeGift}{\spec{free-gift-claim.com}}
+
+% --- Core dataset examples (experiments/datasets/homoglyph_dataset.csv) -
+% CYRILLIC SMALL LETTER ES (U+0441)
+\newcommand{\spTmallCyr}{\spec{tmall.^^^^0441om}}
+% GREEK SMALL LETTER UPSILON (U+03C5)
+\newcommand{\spCuhkGrk}{\spec{cuhk.ed^^^^03c5.hk}}
+% CYRILLIC SHHA (U+04BB), GREEK UPSILON (U+03C5), SHHA
+\newcommand{\spHkuMixed}{\spec{^^^^04bbk^^^^03c5.^^^^04bbk}}
+% LATIN SMALL LETTER GAMMA (U+0263)
+\newcommand{\spSonyGamma}{\spec{son^^^^0263.com}}
+% LATIN SMALL LETTER LONG S (U+017F)
+\newcommand{\spSalesforceLongS}{\spec{sales^^^^017force.com}}
+\newcommand{\spGmailOne}{\spec{gmai1.com}}
+% CYRILLIC SMALL LETTER TSE (U+0446): no confusables entry
+\newcommand{\spNetflixTse}{\spec{ne^^^^0446flix.com}}
+% CYRILLIC SMALL LETTER YA (U+044F): no confusables entry
+\newcommand{\spNasaYa}{\spec{^^^^044fasa.gov}}
+\newcommand{\spTrnall}{\spec{trnall.com}}
+\newcommand{\spDhlCorn}{\spec{dhl.corn}}
+% GREEK CAPITAL LETTER IOTA (U+0399) -> casefold GREEK SMALL IOTA (U+03B9)
+\newcommand{\spIliveGrk}{\spec{^^^^0399ive.com}}
+\newcommand{\spIliveFold}{\spec{^^^^03b9ive.com}}
+% GREEK LUNATE SIGMA SYMBOL (U+03F2) + SMALL SIGMA (U+03C3);
+% NFKC turns U+03F2 into FINAL SIGMA (U+03C2)
+\newcommand{\spWalmartGrk}{\spec{walmart.^^^^03f2^^^^03c3m}}
+\newcommand{\spWalmartFold}{\spec{walmart.^^^^03c2^^^^03c3m}}
+
+% --- Stage-coverage suite examples (experiments/datasets/stage_suite.csv)
+% WORD JOINER (U+2060) inside the name
+\newcommand{\spSonyWj}{\spec{so\invis{2060}ny.com}}
+% MATHEMATICAL SANS-SERIF SMALL G (1D5C0), M (1D5C6), C (1D5BC)
+\newcommand{\spGmailMath}{\mbox{\mathspec{^^^^^^01d5c0^^^^^^01d5c6}\texttt{ail.}\mathspec{^^^^^^01d5bc}\texttt{om}}}
+% FULLWIDTH LATIN SMALL LETTER F (U+FF46)
+\newcommand{\spOfficeFull}{\mbox{\texttt{o}\widespec{^^^^ff46}\texttt{fice.com}}}
+% A-label of "al<CYRILLIC I U+0456>baba.com"
+\newcommand{\spAlibabaPuny}{\spec{xn--albaba-qvf.com}}
+\newcommand{\spAlibabaDecoded}{\spec{al^^^^0456baba.com}}
+\newcommand{\spLureLiteral}{\spec{freegift-claim.com}}
+\newcommand{\spLureSpaced}{\spec{w a l l e t a i r d r o p . n e t}}
+\newcommand{\spCloudflareCase}{\spec{Cloudflare.com}}
+\newcommand{\spZoomCase}{\spec{Zoom.us}}
+
+% --- Benign multilingual specimens -----------------------------------
+% m, LATIN SMALL LETTER U WITH DIAERESIS (U+00FC), ller.de
+\newcommand{\spMuller}{\spec{m^^^^00fcller.de}}
+% caf, LATIN SMALL LETTER E WITH ACUTE (U+00E9)
+\newcommand{\spCafeLover}{\spec{caf^^^^00e9\_lover}}
+% Cyrillic word "sberbank" (all Cyrillic)
+\newcommand{\spSberbank}{\spec{^^^^0441^^^^0431^^^^0435^^^^0440^^^^0431^^^^0430^^^^043d^^^^043a}}
+% Greek word "athina" (all Greek)
+\newcommand{\spAthina}{\spec{^^^^03b1^^^^03b8^^^^03b7^^^^03bd^^^^03b1}}
+% Han: "Tsinghua University" + .edu (Han + Latin TLD)
+\newcommand{\spTsinghua}{\mbox{\widespec{^^^^6e05^^^^534e^^^^5927^^^^5b66}\texttt{.edu}}}
+% Han: "Peking University"
+\newcommand{\spPeking}{\widespec{^^^^5317^^^^4eac^^^^5927^^^^5b66}}
+% Han: a common personal name ("Zhang Wei"), demo-site username
+\newcommand{\spZhangWei}{\widespec{^^^^5f20^^^^4f1f}}
+% Hangul: "Samsung Electronics"
+\newcommand{\spSamsung}{\widespec{^^^^c0bc^^^^c131^^^^c804^^^^c790}}
+% Japanese bank/company names (Kana + Han), the four core false positives
+% Hiragana "sakura" + Han "bank"
+\newcommand{\spSakura}{\widespec{^^^^3055^^^^304f^^^^3089^^^^9280^^^^884c}}
+% Katakana "seven" + Han "bank"
+\newcommand{\spSeven}{\widespec{^^^^30bb^^^^30d6^^^^30f3^^^^9280^^^^884c}}
+% Hiragana "jibun" + Han "bank"
+\newcommand{\spJibun}{\widespec{^^^^3058^^^^3076^^^^3093^^^^9280^^^^884c}}
+% Katakana "toyota" + Han "automobile"
+\newcommand{\spToyota}{\widespec{^^^^30c8^^^^30e8^^^^30bf^^^^81ea^^^^52d5^^^^8eca}}

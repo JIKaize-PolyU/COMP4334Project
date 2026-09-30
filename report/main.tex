@@ -1,0 +1,48 @@
+% ======================================================================
+% COMP 4334 Final Project Report -- Group 8
+% Build (inside report/):  latexmk        -> build/main.pdf
+% Engine: XeLaTeX (configured in latexmkrc).
+%
+% Structure follows the assessment aspects in
+% docs/final_project_explained.pdf, Section 4: problem, objectives,
+% methodology, implementation, results, discussion.
+% Red text marks open items for the team (\todo, \unsure, \figslot).
+% ======================================================================
+\documentclass[11pt]{article}
+
+\input{macros/preamble}
+\input{macros/specimens}
+
+\title{\textbf{Highlighting Unicode Homoglyph Attacks in the Browser:\\
+A Layered UTS~\#39 Detector with a Local Service and Chrome Extension}}
+\author{%
+  COMP 4334 Final Project Report \quad$\cdot$\quad Group 8\\[4pt]
+  JI Kaize (23097492D) \quad ZHONG Yuanyi (23076414D)\\
+  FANG Xinran (23097807D) \quad WU Shihui (23076849D)}
+\date{\todo{submission date}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-objectives}
+\input{sections/03-methodology}
+\input{sections/04-implementation}
+\input{sections/05-results}
+\input{sections/06-discussion}
+\input{sections/07-conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
