@@ -82,22 +82,26 @@ bash scripts/run_experiments.sh
 # experiments/results/
 ```
 
-## 8. Optional BERT classifier layer
+## 8. Manual LLM review (OpenCode Go)
 
-Disabled by default. Enable via environment variables:
+The hover card's **Ask LLM** button sends the flagged string (plus its
+detector findings and page context) to an LLM for a binary dangerous/safe
+second opinion. This is manual-only: the LLM is never called during
+automatic scanning.
+
+Configure the key in a local `.env` file at the repository root (already
+gitignored; never commit a real key):
 
 ```bash
-# Remote open-source guard API
-export UD_BERT_ENABLED=true UD_BERT_BACKEND=http \
-       UD_BERT_ENDPOINT=http://127.0.0.1:9100/classify
-
-# Local transformers model (requires: pip install transformers torch)
-export UD_BERT_ENABLED=true UD_BERT_BACKEND=local \
-       UD_BERT_MODEL_NAME=distilbert-base-uncased
+cp .env.example .env
+# then edit .env:
+#   UD_LLM_API_KEY=sk-...
+#   UD_LLM_MODEL=deepseek-v4.1-flash        # default
+#   UD_LLM_BASE_URL=https://opencode.ai/zen/go/v1  # default
 ```
 
-Expected remote endpoint contract: `POST {endpoint}` with
-`{"text": "..."}` returning `{"label": "malicious"|"benign", "score": 0-1}`.
+Restart the service afterwards. The Dashboard shows "LLM review: on" once
+configured. Without a key, the button answers with a configuration hint.
 
 ## Tests
 

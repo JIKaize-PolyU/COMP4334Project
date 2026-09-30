@@ -61,8 +61,31 @@
         line-height: 1.45;
         box-shadow: 0 8px 30px rgba(2, 6, 23, 0.55);
         display: none;
-        pointer-events: none;
+        pointer-events: auto; /* the Ask LLM button must be clickable */
       }
+      #uhd-warning-card .uhd-card-actions {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(148, 163, 184, 0.2);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        flex-direction: column;
+      }
+      #uhd-warning-card .uhd-ask-btn {
+        background: transparent;
+        border: 1px solid #3B82F6;
+        color: #93C5FD;
+        border-radius: 7px;
+        padding: 5px 14px;
+        font-size: 12px;
+        font-family: Arial, sans-serif;
+        cursor: pointer;
+        transition: background .15s ease;
+      }
+      #uhd-warning-card .uhd-ask-btn:hover { background: rgba(59, 130, 246, 0.15); }
+      #uhd-warning-card .uhd-badge-safe { color: #22C55E; border: 1px solid #22C55E; }
+      #uhd-warning-card .uhd-verdict-expl { white-space: pre-line; margin-top: 4px; }
       #uhd-warning-card .uhd-card-head {
         display: flex;
         align-items: center;
@@ -207,13 +230,20 @@
     if (!card) {
       card = document.createElement("div");
       card.id = CARD_ID;
+      // Leaving the card (and not returning to a marked node) closes it.
+      card.addEventListener("mouseleave", (event) => {
+        const backToNode = event.relatedTarget && event.relatedTarget.closest
+          ? event.relatedTarget.closest(`[${MARK_ATTR}]`)
+          : null;
+        if (!backToNode) hideCard();
+      });
       document.documentElement.appendChild(card);
     }
     return card;
   }
 
   /** Populate and position the card next to the marked node. */
-  function showCard(node, result) {
+  function showCard(node, result, kind) {
     const model = buildCardModel(result);
     const card = ensureCard();
     card.textContent = "";
@@ -291,6 +321,16 @@
       card.appendChild(table);
     }
 
+    // Manual LLM review: only ever fires on an explicit click.
+    const actions = document.createElement("div");
+    actions.className = "uhd-card-actions";
+    const askButton = document.createElement("button");
+    askButton.className = "uhd-ask-btn";
+    askButton.textContent = "Ask LLM";
+    askButton.addEventListener("click", () => runLlmReview(actions, node, result, kind));
+    actions.appendChild(askButton);
+    card.appendChild(actions);
+
     // Position below the node; flip above when there is not enough room.
     const rect = node.getBoundingClientRect();
     card.style.display = "block";
@@ -308,6 +348,57 @@
     if (card) card.style.display = "none";
   }
 
+  /** Short context snippet around the flagged node for the LLM prompt. */
+  function contextSnippet(node) {
+    const scope = node.closest
+      ? node.closest("section, article, li, td, div, p")
+      : null;
+    const text = ((scope && scope.textContent) || "").replace(/\s+/g, " ").trim();
+    return text.slice(0, 300);
+  }
+
+  /** Run the manual LLM review and render the verdict inside the card. */
+  async function runLlmReview(container, node, result, kind) {
+    container.textContent = "";
+    const loading = document.createElement("span");
+    loading.className = "uhd-meta";
+    loading.textContent = "Reviewing with LLM...";
+    container.appendChild(loading);
+
+    let verdict = null;
+    try {
+      verdict = await chrome.runtime.sendMessage({
+        type: "uhd:llm-review",
+        request: {
+          text: result.text,
+          page_url: window.location.href.slice(0, 200),
+          page_title: (document.title || "").slice(0, 200),
+          page_kind: kind || "",
+          context_snippet: contextSnippet(node),
+        },
+      });
+    } catch (error) {
+      verdict = null;
+    }
+
+    container.textContent = "";
+    if (!verdict || verdict.error) {
+      const note = document.createElement("div");
+      note.className = "uhd-meta";
+      note.textContent = (verdict && verdict.error) || "LLM review unavailable right now.";
+      container.appendChild(note);
+      return;
+    }
+    const badge = document.createElement("span");
+    badge.className = "uhd-badge " + (verdict.dangerous ? "uhd-badge-high" : "uhd-badge-safe");
+    badge.textContent = verdict.dangerous ? "DANGEROUS" : "SAFE";
+    const explanation = document.createElement("div");
+    explanation.className = "uhd-meta uhd-verdict-expl";
+    explanation.textContent = verdict.explanation;
+    container.appendChild(badge);
+    container.appendChild(explanation);
+  }
+
   /** Attach hover listeners once (event delegation covers re-scans). */
   function attachListeners() {
     if (listenersAttached) return;
@@ -316,15 +407,21 @@
       const node = event.target && event.target.closest
         ? event.target.closest(`[${MARK_ATTR}]`)
         : null;
-      if (node && resultStore.has(node)) {
-        showCard(node, resultStore.get(node));
+      const entry = node ? resultStore.get(node) : null;
+      if (entry) {
+        showCard(node, entry.result, entry.kind);
       }
     });
     document.addEventListener("mouseout", (event) => {
       const node = event.target && event.target.closest
         ? event.target.closest(`[${MARK_ATTR}]`)
         : null;
-      if (node && !node.contains(event.relatedTarget)) {
+      // Keep the card open while the pointer is on the card itself (the
+      // Ask LLM button lives there).
+      const enteringCard = event.relatedTarget && event.relatedTarget.closest
+        ? event.relatedTarget.closest(`#${CARD_ID}`)
+        : null;
+      if (node && !node.contains(event.relatedTarget) && !enteringCard) {
         hideCard();
       }
     });
@@ -364,7 +461,7 @@
       if (level < threshold || result.risk === "low") return;
 
       item.node.setAttribute(MARK_ATTR, result.risk);
-      resultStore.set(item.node, result);
+      resultStore.set(item.node, { result, kind: item.kind });
     });
 
     chrome.storage.local.set({ [`uhd:summary`]: summary });

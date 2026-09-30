@@ -15,7 +15,7 @@ Browser                       Local machine (Python)
 +------------------+  results |  Admin pages (Jinja2)                   |
         ^                     |        |                                |
         |                     |        v                                |
-| Popup / Options  |          | DetectionPipeline (L1..L6)              |
+| Popup / Options  |          | DetectionPipeline (L1..L5)              |
 +------------------+          |        |                                |
                               |   core/: unicode_data, watchlist, rules |
                               +-----------------------------------------+
@@ -40,8 +40,15 @@ between languages.
 | L2 | `stage_script_mixing.py` | Script inventory; finding `mixed_scripts` with the deviating character offsets (dominant script = per-character majority; Common/Inherited neutral) |
 | L3 | `stage_skeleton_match.py` | UTS #39-style skeleton; findings `confusable_characters` (informational) and `trusted_name_skeleton_match` (HIGH evidence) |
 | L4 | `stage_regex_rules.py` | User regex blocklist for known-malicious literal addresses; also matches a whitespace-stripped copy to catch spacing obfuscation |
-| L5 | `stage_classifier.py` | Optional pluggable classifier (BERT); default passthrough |
-| L6 | `stage_risk.py` | Aggregates findings into LOW / MEDIUM / HIGH |
+| L5 | `stage_risk.py` | Aggregates findings into LOW / MEDIUM / HIGH |
+
+Beside the automatic pipeline sits the **manual LLM review** (never part of
+scanning): the extension card's "Ask LLM" button posts to
+`POST /api/v1/llm-review`, the service re-runs the pipeline on the string
+for fresh evidence, builds a prompt (string + findings + variants + page
+context) and asks OpenCode Go (`review/` module) for a binary
+dangerous/safe verdict with an explanation of at most 3 lines. The verdict
+is advisory and never changes the rule-based risk level.
 
 ### The stages in plain language
 
@@ -66,11 +73,8 @@ between languages.
   tell victims to visit, often spaced out to dodge filters). User regex
   rules catch these literally-known-bad strings; spacing obfuscation is
   stripped before matching.
-- **L5 Classifier (optional, off by default) -- "a second opinion from a
-  model."** A pluggable BERT-style classifier can review the string last;
-  the system works fully without it.
-- **L6 Risk aggregation -- "how sure are we?"** Confirmed impersonation
-  (skeleton match, blocklist hit, classifier verdict) is HIGH; suspicious
+- **L5 Risk aggregation -- "how sure are we?"** Confirmed impersonation
+  (skeleton match, blocklist hit) is HIGH; suspicious
   structure without a known target (script mixing, invisible characters) is
   MEDIUM; otherwise LOW.
 
@@ -87,11 +91,11 @@ between languages.
   Escalation requires corroborating structure (script mixing, invisible
   characters) or a trusted-name match.
 - **Risk rules are a course-project heuristic**, not a trained model:
-  HIGH on `trusted_name_skeleton_match` / regex hit / classifier verdict;
+  HIGH on `trusted_name_skeleton_match` / regex blocklist hit;
   MEDIUM on `mixed_scripts` / `invisible_character` /
   `normalization_altered`; LOW otherwise.
-- **Classifier failures fail open.** Timeouts and malformed responses are
-  logged and skipped so a dead endpoint never blocks detection.
+- **LLM review failures fail soft.** Endpoint or parse errors surface as a
+  friendly "unavailable" note on the card; detection is never affected.
 
 ## Core shared modules (`core/`)
 

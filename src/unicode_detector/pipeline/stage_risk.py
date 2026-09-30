@@ -4,8 +4,8 @@ Combines all prior findings into a single LOW / MEDIUM / HIGH verdict
 using a small, explainable rule set (a course-project heuristic, not a
 deployed model):
 
-- HIGH: a trusted-name skeleton match, a user regex rule hit, or a
-  classifier verdict -- direct evidence of impersonation.
+- HIGH: a trusted-name skeleton match or a user regex rule hit -- direct
+  evidence of impersonation or a known-malicious address.
 - MEDIUM: mixed scripts, invisible characters, or normalization changes --
   worth inspecting, not conclusive.
 - LOW: everything else.
@@ -26,7 +26,7 @@ from unicode_detector.pipeline.base import PipelineContext
 LAYER = "risk"
 
 #: Findings whose rules imply each risk level (highest match wins).
-_HIGH_RULES = frozenset({"trusted_name_skeleton_match", "bert_malicious"})
+_HIGH_RULES = frozenset({"trusted_name_skeleton_match"})
 _MEDIUM_RULES = frozenset(
     {"mixed_scripts", "invisible_character", "normalization_altered"}
 )

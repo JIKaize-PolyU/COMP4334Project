@@ -22,6 +22,9 @@ venv/
 *.swp
 .DS_Store
 
+# Local secrets (LLM API key)
+.env
+
 # Generated experiment artifacts (reproducible via scripts/run_experiments.sh)
 experiments/results/*.csv
 experiments/results/*.png

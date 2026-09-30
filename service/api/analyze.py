@@ -36,5 +36,6 @@ def health(request: Request) -> dict:
         "pipeline_stages": pipeline.stage_names,
         "watchlist_size": len(pipeline.watchlist.entries()),
         "rule_count": len(pipeline.rule_store.rules()),
-        "bert_enabled": pipeline.settings.bert_enabled,
+        "llm_configured": pipeline.settings.llm_configured,
+        "llm_model": pipeline.settings.llm_model,
     }

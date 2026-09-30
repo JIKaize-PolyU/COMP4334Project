@@ -25,7 +25,40 @@ def test_health(client) -> None:
     assert payload["status"] == "ok"
     assert payload["unicode_version"] == "16.0.0"
     assert payload["watchlist_size"] > 100
-    assert payload["bert_enabled"] is False
+    assert payload["llm_configured"] is False
+    assert payload["llm_model"] == "deepseek-v4.1-flash"
+
+
+def test_llm_review_requires_configuration(client) -> None:
+    response = client.post("/api/v1/llm-review", json={"text": "aattacker.com"})
+    assert response.status_code == 503
+    assert "UD_LLM_API_KEY" in response.json()["detail"]
+
+
+def test_llm_review_success_with_mocked_client(settings, monkeypatch) -> None:
+    from unicode_detector.review import service as review_module
+
+    monkeypatch.setattr(
+        review_module.OpenCodeGoClient,
+        "complete_chat",
+        lambda self, messages: '{"dangerous": true, "explanation": "Imitates a trusted bank."}',
+    )
+    configured = settings.model_copy(update={"llm_api_key": "test-key"})
+    with TestClient(create_app(configured)) as llm_client:
+        response = llm_client.post(
+            "/api/v1/llm-review",
+            json={
+                "text": SPOOF_PAYPAL,
+                "page_url": "http://127.0.0.1:8080/spoofed.html",
+                "page_title": "Attack catalog",
+                "page_kind": "link-target",
+            },
+        )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["dangerous"] is True
+    assert payload["explanation"]
+    assert payload["model"] == "deepseek-v4.1-flash"
 
 
 def test_analyze_spoof_and_benign(client) -> None:

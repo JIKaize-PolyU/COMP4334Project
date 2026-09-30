@@ -26,9 +26,9 @@
     <div class="card-note">user-defined</div>
   </div>
   <div class="card">
-    <div class="card-label">BERT layer</div>
-    <div class="card-value">{{ "on" if bert_enabled else "off" }}</div>
-    <div class="card-note">optional classifier</div>
+    <div class="card-label">LLM review</div>
+    <div class="card-value">{{ "on" if llm_configured else "off" }}</div>
+    <div class="card-note">{{ llm_model }} &middot; manual only</div>
   </div>
 </section>
 
@@ -49,6 +49,22 @@
     <button class="btn" id="quick-test-button">Analyze</button>
   </div>
   <div id="quick-test-results"></div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">LLM second opinion</h2>
+  {% if llm_configured %}
+  <p class="muted" style="margin-top:0">Manual review of a flagged string in context ({{ llm_model }}). The verdict is advisory and never changes the rule-based risk level.</p>
+  <div class="form-row">
+    <input id="llm-input" class="input mono" placeholder='Try: p&#1072;ypal.com'>
+    <button class="btn" id="llm-button">Ask LLM</button>
+  </div>
+  <div id="llm-result"></div>
+  {% else %}
+  <p class="muted" style="margin:0">Not configured. Set <span class="mono">UD_LLM_API_KEY</span> in
+  <span class="mono">.env</span> and restart the service to enable manual LLM review
+  (see docs/DEPLOYMENT.md).</p>
+  {% endif %}
 </section>
 {% endblock %}
 {% block scripts %}
@@ -72,5 +88,37 @@
   document.getElementById("quick-test-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter") runQuickTest();
   });
+
+  const llmButton = document.getElementById("llm-button");
+  if (llmButton) {
+    llmButton.addEventListener("click", async () => {
+      const input = document.getElementById("llm-input");
+      const container = document.getElementById("llm-result");
+      const text = input.value.trim();
+      if (!text) return;
+      llmButton.disabled = true;
+      llmButton.textContent = "Reviewing...";
+      container.innerHTML = "";
+      try {
+        const verdict = await apiFetch("/api/v1/llm-review", {
+          method: "POST",
+          body: JSON.stringify({ text, page_url: "admin-dashboard", page_title: "Admin quick test" }),
+        });
+        const badge = verdict.dangerous
+          ? '<span class="badge badge-high">dangerous</span>'
+          : '<span class="badge badge-ok">safe</span>';
+        container.innerHTML = `<div class="result-block">
+          <div class="result-head">${badge}<span class="mono">${escapeHtml(text)}</span>
+          <span class="muted">${escapeHtml(verdict.model)}</span></div>
+          <p class="muted" style="white-space:pre-line;margin-bottom:0">${escapeHtml(verdict.explanation)}</p>
+        </div>`;
+      } catch (error) {
+        container.innerHTML = `<div class="result-block"><p class="muted" style="margin:0">${escapeHtml(error.message)}</p></div>`;
+      } finally {
+        llmButton.disabled = false;
+        llmButton.textContent = "Ask LLM";
+      }
+    });
+  }
 </script>
 {% endblock %}

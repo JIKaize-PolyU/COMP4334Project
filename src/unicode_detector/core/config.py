@@ -19,7 +19,12 @@ DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
 class Settings(BaseSettings):
     """Application settings shared by every entry point."""
 
-    model_config = SettingsConfigDict(env_prefix="UD_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="UD_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     # --- Data locations -------------------------------------------------
     data_dir: Path = DEFAULT_DATA_DIR
@@ -28,13 +33,18 @@ class Settings(BaseSettings):
     watchlist_file: str = "watchlist/trusted_names.csv"
     rules_file: str = "watchlist/regex_rules.json"
 
-    # --- Optional classifier (final pipeline layer) ---------------------
-    bert_enabled: bool = False
-    bert_backend: str = "http"  # "http" (remote API) or "local" (transformers)
-    bert_endpoint: str = "http://127.0.0.1:9100/classify"
-    bert_model_name: str = "distilbert-base-uncased"
-    bert_timeout_seconds: float = 2.0
-    bert_malicious_threshold: float = 0.7
+    # --- Manual LLM review (OpenCode Go) --------------------------------
+    # Deliberately NOT part of the automatic pipeline: the review runs only
+    # when a user clicks "Ask LLM" on a highlighted string.
+    llm_api_key: str = ""  # injected locally via .env, never committed
+    llm_base_url: str = "https://opencode.ai/zen/go/v1"
+    llm_model: str = "deepseek-v4.1-flash"
+    llm_timeout_seconds: float = 30.0
+
+    @property
+    def llm_configured(self) -> bool:
+        """True when an API key is available for the manual LLM review."""
+        return bool(self.llm_api_key.strip())
 
     @property
     def unicode_dir(self) -> Path:

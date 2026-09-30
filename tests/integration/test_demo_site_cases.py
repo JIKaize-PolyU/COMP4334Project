@@ -99,7 +99,7 @@ def chrome_canonicalize(text: str) -> str:
 def collect_demo_texts() -> dict[str, list[tuple[str, str]]]:
     """Extract candidates from each demo page; hrefs are A-label encoded."""
     pages: dict[str, list[tuple[str, str]]] = {}
-    for page in ("index.html", "spoofed.html"):
+    for page in ("index.html", "spoofed.html", "email.html"):
         parser = CollectorMirror(BASE_URL + page)
         parser.feed((DEMO_DIR / page).read_text(encoding="utf-8"))
         pages[page] = list(parser.items)
@@ -152,6 +152,11 @@ EXPECTED: dict[str, dict[str, RiskLevel]] = {
         "张伟": RiskLevel.LOW,
         "support_octobank": RiskLevel.LOW,
     },
+    "email.html": {
+        # Default embedded variant of the phishing email demo.
+        f"https://{_alabel(f'p{CY_A}yp{CY_A}l.com')}/login": RiskLevel.HIGH,
+        f"https://p{CY_A}yp{CY_A}l.com/login": RiskLevel.HIGH,
+    },
 }
 
 
@@ -177,7 +182,7 @@ def test_demo_case_verdict(pipeline, page: str, text: str, expected: RiskLevel) 
 
 def test_extraction_covers_every_expected_case() -> None:
     """Sanity: the mirror found candidates on every demo page."""
-    for page in ("index.html", "spoofed.html"):
+    for page in ("index.html", "spoofed.html", "email.html"):
         assert PAGES[page], f"no candidates extracted from {page}"
 
 

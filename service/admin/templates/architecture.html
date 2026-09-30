@@ -56,10 +56,10 @@
     <text class="stage-text" x="392" y="363">L3 Skeleton vs watchlist</text>
     <rect class="stage" x="380" y="380" width="200" height="30" rx="6"/>
     <text class="stage-text" x="392" y="399">L4 Regex blocklist</text>
-    <rect class="stage-off" x="380" y="416" width="200" height="30" rx="6"/>
-    <text class="stage-text-off" x="392" y="435">L5 Classifier (optional, off)</text>
-    <rect class="stage" x="380" y="452" width="200" height="30" rx="6"/>
-    <text class="stage-text" x="392" y="471">L6 Risk: LOW / MEDIUM / HIGH</text>
+    <rect class="stage" x="380" y="416" width="200" height="30" rx="6"/>
+    <text class="stage-text" x="392" y="435">L5 Risk: LOW / MEDIUM / HIGH</text>
+    <rect class="stage-off" x="380" y="452" width="200" height="30" rx="6"/>
+    <text class="stage-text-off" x="392" y="471">LLM review: manual, on demand</text>
     <text class="lbl" x="380" y="506">unicode_detector core package</text>
 
     <!-- Shared data -->
@@ -99,7 +99,7 @@
   <ol class="step-list">
     <li>The extension only collects page text (link targets, visible URLs, usernames) and renders verdicts; every detection decision is made by the Python core.</li>
     <li>The local service wraps the core in a REST API; this admin UI manages the two data inputs (watchlist = whitelist of protected names, rules = blocklist of known-bad addresses).</li>
-    <li>The pipeline runs six stages in order; each stage adds explainable findings, and L6 turns them into LOW / MEDIUM / HIGH.</li>
+    <li>The pipeline runs five stages in order; each stage adds explainable findings, and L5 turns them into LOW / MEDIUM / HIGH. An optional LLM review (OpenCode Go) runs only when a user clicks "Ask LLM" on a card -- never automatically.</li>
     <li>The CLI and the experiment suite import the same core package, so evaluation numbers match what the extension shows.</li>
   </ol>
 </section>

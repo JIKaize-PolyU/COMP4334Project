@@ -17,9 +17,10 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from service.api import analyze, rules, watchlist
+from service.api import analyze, review, rules, watchlist
 from unicode_detector.core.config import Settings
 from unicode_detector.pipeline.factory import create_default_pipeline
+from unicode_detector.review.service import ReviewService
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="Local detection service for the COMP 4334 course project.",
     )
     app.state.pipeline = create_default_pipeline(settings)
+    app.state.review_service = ReviewService(app.state.pipeline.settings, app.state.pipeline)
 
     # Permissive CORS is acceptable here because the service is localhost-only;
     # the extension's service worker calls the API from arbitrary page origins.
@@ -53,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analyze.router, prefix="/api/v1")
     app.include_router(watchlist.router, prefix="/api/v1")
     app.include_router(rules.router, prefix="/api/v1")
+    app.include_router(review.router, prefix="/api/v1")
 
     app.mount(
         "/admin/static",
@@ -77,7 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "stage_names": pipeline.stage_names,
                 "watchlist_size": len(pipeline.watchlist.entries()),
                 "rule_count": len(pipeline.rule_store.rules()),
-                "bert_enabled": pipeline.settings.bert_enabled,
+                "llm_configured": pipeline.settings.llm_configured,
+                "llm_model": pipeline.settings.llm_model,
             },
         )
 

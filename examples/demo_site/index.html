@@ -16,6 +16,7 @@
       <nav class="nav">
         <a href="index.html">Home</a>
         <a href="spoofed.html">Attack catalog</a>
+        <a href="email.html">Phishing email</a>
       </nav>
     </div>
   </header>
@@ -53,6 +54,7 @@
       <ol class="step-list">
         <li>Start the service (<span class="mono">bash scripts/run_service.sh</span>) and open this page: nothing is flagged.</li>
         <li>Open the <a href="spoofed.html">attack catalog</a>: items turn red (HIGH) or amber (MEDIUM); hover for the warning card, click for the breakdown.</li>
+        <li>Open the <a href="email.html">phishing email</a>, switch the embedded variant, then hover the link and press <strong>Ask LLM</strong> for a context-aware second opinion.</li>
         <li>Open the <a href="http://127.0.0.1:8000/admin">admin page</a>: quick-test any string, manage the watchlist and blocklist rules, then rescan.</li>
       </ol>
     </section>

@@ -59,11 +59,16 @@ See `docs/DEPLOYMENT.md` for the full setup and demo walkthrough.
 
 | Stage | Name | What it does |
 | --- | --- | --- |
-| L1 | Normalization | Case folding + NFKC; keeps the original string for explanation |
+| L1 | Normalization | IDNA/punycode decode, case folding + NFKC; flags invisible characters |
 | L2 | Script mixing | Flags abnormal script combinations (e.g. Latin + Cyrillic) |
 | L3 | Skeleton match | Builds a confusable skeleton (UTS 39) and matches it against the trusted-name list |
-| L4 | Risk aggregation | Combines findings into LOW / MEDIUM / HIGH |
-| L5 | Classifier (optional) | Pluggable BERT-style classifier; disabled by default |
+| L4 | Regex blocklist | User rules for known-malicious literal addresses (spacing-obfuscation tolerant) |
+| L5 | Risk aggregation | Combines findings into LOW / MEDIUM / HIGH |
+
+A manual **LLM second opinion** (OpenCode Go) is available on the extension's
+hover card via an "Ask LLM" button: it judges whether a flagged string is a
+genuine lure *in page context* and answers with a binary verdict plus a
+3-line explanation. It only runs on demand; see `docs/DEPLOYMENT.md` §8.
 
 Every warning identifies the suspicious character positions and the rule
 that fired, so results are explainable rather than a bare verdict.

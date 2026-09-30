@@ -28,7 +28,7 @@ class LayerFinding(BaseModel):
 
     Attributes:
         layer: Identifier of the stage that produced the finding,
-            e.g. ``script_mixing``, ``skeleton_match``, ``regex_rule``, ``bert``.
+            e.g. ``script_mixing``, ``skeleton_match``, ``regex_rule``.
         rule: Name of the concrete rule that fired; shown to end users.
         positions: Offsets (into the original string) of suspicious characters.
         evidence: Human-readable explanation of why the rule fired.
@@ -78,7 +78,6 @@ RULE_LABELS: dict[str, str] = {
     "mixed_scripts": "Script mixing (L2)",
     "confusable_characters": "Confusable mapping (L3)",
     "trusted_name_skeleton_match": "Watchlist skeleton match (L3)",
-    "bert_malicious": "Classifier (L5)",
 }
 
 
@@ -101,3 +100,26 @@ class AnalyzeBatchResponse(BaseModel):
     """Batch response wrapper; keeps results aligned with request order."""
 
     results: list[AnalysisResult]
+
+
+class ReviewRequest(BaseModel):
+    """Manual LLM review request from the extension card or admin panel.
+
+    The pipeline re-runs server-side on ``text``, so the prompt always
+    contains fresh findings; the context fields only frame the situation.
+    """
+
+    text: str = Field(min_length=1, max_length=500)
+    page_url: str = Field(default="", max_length=200)
+    page_title: str = Field(default="", max_length=200)
+    page_kind: str = Field(default="", max_length=40)  # link-target | visible-url | username
+    context_snippet: str = Field(default="", max_length=300)
+
+
+class ReviewResponse(BaseModel):
+    """Binary LLM verdict plus a short explanation (<= 3 lines)."""
+
+    dangerous: bool
+    explanation: str
+    model: str
+    configured: bool = True

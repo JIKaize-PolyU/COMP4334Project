@@ -41,6 +41,8 @@ def settings(tmp_path: Path) -> Settings:
         data_dir=PROJECT_ROOT / "data",
         watchlist_file=str(watchlist_tmp / "trusted_names.csv"),
         rules_file=str(watchlist_tmp / "regex_rules.json"),
+        # Deterministic regardless of any local .env: tests never carry a key.
+        llm_api_key="",
     )
 
 

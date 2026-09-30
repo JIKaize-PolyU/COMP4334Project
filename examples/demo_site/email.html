@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MailNest &mdash; Inbox (1 new)</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div>
+        <span class="brand-name">MailNest</span>
+        <span class="brand-tag">mailnest.example</span>
+      </div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Attack catalog</a>
+        <a href="email.html">Phishing email</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <h1 class="page-title">Phishing email in context</h1>
+    <p class="page-sub">Switch the embedded variant, then hover the highlighted link and press <strong>Ask LLM</strong> &mdash; the model judges whether the string is a real lure <em>in this email's context</em>.</p>
+
+    <section class="panel">
+      <h2>Variant switcher</h2>
+      <div class="form-row" role="group" aria-label="Choose the embedded variant">
+        <button class="btn variant-btn" data-variant="homoglyph">Homoglyph link</button>
+        <button class="btn variant-btn" data-variant="legit">Legitimate link</button>
+        <button class="btn variant-btn" data-variant="blocklist">Known-bad lure</button>
+      </div>
+    </section>
+
+    <section class="panel" id="email-body">
+      <div style="border-bottom:1px solid var(--color-border); padding-bottom:10px; margin-bottom:14px">
+        <div><strong>From:</strong> <span class="mono">OctoBank Security &lt;alerts@octobank-secure.example&gt;</span></div>
+        <div><strong>Subject:</strong> Urgent: unusual sign-in &mdash; verify your account now</div>
+      </div>
+      <p>Dear customer,</p>
+      <p>
+        We detected an unusual sign-in to your OctoBank account from an unrecognized
+        device. For your security, online access has been temporarily limited.
+      </p>
+      <p>Please confirm your identity within 24 hours using our secure verification page:</p>
+      <p style="margin:18px 0">
+        <!-- The switcher rewrites this link's href, text, and case id. -->
+        <a id="phish-link" href="https://pаypаl.com/login" data-case="paypal">https://pаypаl.com/login</a>
+      </p>
+      <p>
+        If you did not attempt to sign in, your password may be compromised. Act immediately.
+      </p>
+      <p class="muted" style="color:var(--color-text-muted)">
+        OctoBank Security Team &mdash; this is an automated message, do not reply.
+      </p>
+    </section>
+  </main>
+
+  <script src="site.js"></script>
+  <script>
+    // Variant switcher: rewrite the link, then ask the extension to rescan.
+    (function () {
+      "use strict";
+      const VARIANTS = {
+        homoglyph: { href: "https://pаypаl.com/login", caseId: "paypal" },
+        legit: { href: "https://paypal.com/login", caseId: "" },
+        blocklist: { href: "https://aattacker.com/", caseId: "blocklist" },
+      };
+      const link = document.getElementById("phish-link");
+      document.querySelectorAll(".variant-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const variant = VARIANTS[btn.dataset.variant];
+          link.href = variant.href;
+          link.textContent = variant.href;
+          if (variant.caseId) {
+            link.dataset.case = variant.caseId;
+          } else {
+            delete link.dataset.case;
+          }
+          // Tell the extension to rescan with the new string.
+          window.dispatchEvent(new Event("uhd:rescan-request"));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

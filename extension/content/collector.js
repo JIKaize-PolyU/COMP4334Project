@@ -121,6 +121,12 @@
     }
   });
 
+  // Pages that swap DOM content dynamically (e.g. the demo phishing email
+  // with its switchable variant) can request a rescan with a window event.
+  window.addEventListener("uhd:rescan-request", () => {
+    scanPage().catch(() => {});
+  });
+
   // Expose a tiny settings shim read by the highlighter; populated by
   // highlighter.js loading order (collector runs first).
   window.UhdSettings = window.UhdSettings || {

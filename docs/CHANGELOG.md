@@ -3,6 +3,30 @@
 All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Manual LLM review (OpenCode Go): the extension hover card gains an
+  "Ask LLM" button; the local service posts the flagged string, its
+  detector findings, and the page context to `POST /api/v1/llm-review`
+  and returns a binary dangerous/safe verdict with a <=3-line
+  explanation. Manual-only; never called during automatic scanning.
+- Admin dashboard "LLM second opinion" panel with configuration status.
+- Demo site: phishing-email page with a switchable embedded variant to
+  demonstrate context-aware review.
+- Extension site whitelist (default: the admin backend itself), editable
+  in Options plus a one-click popup button.
+- Attack catalog on the demo site is grouped by intercepting stage;
+  invisible-character and mixed-script case pages added.
+
+### Changed
+- The automatic pipeline drops the placeholder BERT stage; the manual
+  LLM review replaces the classifier concept. Health endpoint exposes
+  `llm_configured` instead of `bert_enabled`.
+- Blocklist (L4) hits render as whole-string high risk in the card and
+  admin quick test instead of per-layer character tables.
+- Demo site switched to a light theme; admin pages likewise.
+
 ## [0.1.0] - 2026-09-28
 
 Initial working version of the full system.

@@ -9,6 +9,7 @@
 
 const DEFAULT_SERVER_URL = "http://127.0.0.1:8000";
 const ANALYZE_TIMEOUT_MS = 3000;
+const LLM_TIMEOUT_MS = 45000; // LLM calls are slower; only manual ones exist
 const MAX_TEXTS_PER_BATCH = 200;
 
 async function getServerUrl() {
@@ -59,6 +60,34 @@ async function checkHealth() {
   }
 }
 
+/** Forward one manual LLM review request to the local service. */
+async function llmReview(reviewRequest) {
+  const serverUrl = await getServerUrl();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${serverUrl}/api/v1/llm-review`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reviewRequest),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      let detail = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        detail = body.detail || detail;
+      } catch (_) { /* keep default detail */ }
+      return { error: detail };
+    }
+    return await response.json();
+  } catch (error) {
+    return { error: "LLM review unavailable (is the local service running?)" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || typeof message !== "object") return false;
   if (message.type === "uhd:analyze") {
@@ -67,6 +96,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message.type === "uhd:health") {
     checkHealth().then(sendResponse);
+    return true;
+  }
+  if (message.type === "uhd:llm-review") {
+    llmReview(message.request || {}).then(sendResponse);
     return true;
   }
   return false;
