@@ -88,6 +88,13 @@
       window.UhdHighlighter.clear();
       if (!enabled) return;
 
+      // Site whitelist: trusted origins (e.g. the admin backend itself)
+      // are never scanned.
+      const whitelist = await window.UhdSettings.getSiteWhitelist();
+      const host = window.location.host; // includes the port
+      const hostname = window.location.hostname;
+      if (whitelist.includes(host) || whitelist.includes(hostname)) return;
+
       const items = collectCandidates();
       if (!items.length) return;
 
@@ -124,6 +131,13 @@
     async getMinRisk() {
       const data = await chrome.storage.sync.get({ minRisk: "medium" });
       return data.minRisk;
+    },
+    async getSiteWhitelist() {
+      // Default: never scan the admin backend itself.
+      const data = await chrome.storage.sync.get({
+        siteWhitelist: ["127.0.0.1:8000", "localhost:8000"],
+      });
+      return data.siteWhitelist;
     },
   };
 

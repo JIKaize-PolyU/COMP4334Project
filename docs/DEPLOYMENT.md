@@ -63,7 +63,8 @@ python -m http.server 8080 --directory examples/demo_site
 # then open http://127.0.0.1:8080/index.html and .../spoofed.html
 ```
 
-`examples/demo_site/guide.html` contains the full presenter walkthrough.
+`examples/demo_site/index.html` ends with a three-step presenter walkthrough;
+`spoofed.html` is the attack catalog organized by pipeline stage.
 
 ## 6. CLI
 

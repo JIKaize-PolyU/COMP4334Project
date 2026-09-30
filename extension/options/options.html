@@ -33,7 +33,7 @@
       margin-bottom: 16px;
     }
     label { display: block; color: var(--muted); margin-bottom: 6px; font-size: 13px; }
-    input[type="text"], select {
+    input[type="text"], select, textarea {
       width: 100%;
       box-sizing: border-box;
       background: #0B1220;
@@ -42,8 +42,9 @@
       color: var(--text);
       padding: 8px 10px;
       font-size: 14px;
+      font-family: Arial, sans-serif;
     }
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
@@ -74,6 +75,10 @@
         <option value="medium">Medium and above</option>
         <option value="high">High only</option>
       </select>
+    </div>
+    <div class="panel">
+      <label for="site-whitelist">Site whitelist &mdash; never scan these sites (one per line, e.g. 127.0.0.1:8000)</label>
+      <textarea id="site-whitelist" rows="4" spellcheck="false"></textarea>
     </div>
     <button id="save-btn">Save</button>
     <span id="saved-note">Saved.</span>

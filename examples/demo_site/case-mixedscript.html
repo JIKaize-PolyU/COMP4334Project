@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mixed scripts without a target &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">mixed scripts</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Attack catalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to attack catalog</a></p>
+    <h1 class="page-title mono">secure-раyment.example</h1>
+    <p class="page-sub">Imitates no watchlist name &middot; Detector verdict: <span class="verdict-badge verdict-medium">Medium</span></p>
+
+    <section class="panel">
+      <h2>Character-by-character breakdown</h2>
+      <table class="user-table">
+        <thead><tr><th>Position</th><th>Rendered</th><th>Code point</th><th>Unicode name</th><th>Imitates</th></tr></thead>
+        <tbody>
+          <tr><td>7</td><td class="diff-char">р</td><td class="mono">U+0440</td><td>CYRILLIC SMALL LETTER ER</td><td class="mono">p (U+0070)</td></tr>
+          <tr><td>8</td><td class="diff-char">а</td><td class="mono">U+0430</td><td>CYRILLIC SMALL LETTER A</td><td class="mono">a (U+0061)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>How the detector sees it</h2>
+      <p>
+        Stage L2 (<span class="mono">mixed_scripts</span>) sees a Latin-looking domain secretly
+        containing Cyrillic letters &mdash; the classic homoglyph structure. But its skeleton,
+        <span class="mono">secure-payment.example</span>, matches <em>no</em> trusted name, so L3
+        cannot confirm an impersonation target.
+      </p>
+      <p>
+        Suspicious structure without a confirmed target is exactly what MEDIUM means: worth
+        inspecting, not conclusive. This case is the live illustration of the risk ladder.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -15,28 +15,14 @@
       </div>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="spoofed.html">Look-alike page</a>
-        <a href="guide.html">Presenter guide</a>
+        <a href="spoofed.html">Attack catalog</a>
       </nav>
     </div>
   </header>
 
   <main class="content">
     <h1 class="page-title">Welcome to OctoBank</h1>
-    <p class="page-sub">Synthetic brand site for the homoglyph detection demo. All links here are legitimate.</p>
-
-    <section class="panel login-form">
-      <h2>Sign in</h2>
-      <div class="row">
-        <label for="user">Username</label>
-        <input id="user" type="text" placeholder="your username">
-      </div>
-      <div class="row">
-        <label for="pass">Password</label>
-        <input id="pass" type="password" placeholder="••••••••">
-      </div>
-      <button class="btn" type="button">Sign in (demo only)</button>
-    </section>
+    <p class="page-sub">The legitimate control page: same layout as the attack catalog, zero highlights.</p>
 
     <section class="panel">
       <h2>Legitimate resources</h2>
@@ -44,7 +30,6 @@
         <li><a href="https://octobank.example/accounts">https://octobank.example/accounts</a></li>
         <li><a href="https://octobank.example/cards">https://octobank.example/cards</a></li>
         <li><a href="https://mailnest.example">MailNest webmail (partner)</a></li>
-        <li><a href="https://learnhub.example">LearnHub courses (partner)</a></li>
       </ul>
     </section>
 
@@ -53,15 +38,23 @@
       <table class="user-table">
         <thead><tr><th>Username</th><th>Role</th></tr></thead>
         <tbody>
-          <tr><td class="username">zhang_wei88</td><td>member</td></tr>
-          <tr><td class="username">café_lover</td><td>member</td><td></td></tr>
+          <tr><td class="username">café_lover</td><td>member</td></tr>
           <tr><td class="username">张伟</td><td>moderator</td></tr>
           <tr><td class="username">support_octobank</td><td>staff</td></tr>
         </tbody>
       </table>
       <p class="page-sub" style="margin-top:12px">
-        Multilingual and accented usernames above are legitimate; the detector should not flag them.
+        Accented and Han usernames are legitimate; the detector must not flag them.
       </p>
+    </section>
+
+    <section class="panel">
+      <h2>How to demo</h2>
+      <ol class="step-list">
+        <li>Start the service (<span class="mono">bash scripts/run_service.sh</span>) and open this page: nothing is flagged.</li>
+        <li>Open the <a href="spoofed.html">attack catalog</a>: items turn red (HIGH) or amber (MEDIUM); hover for the warning card, click for the breakdown.</li>
+        <li>Open the <a href="http://127.0.0.1:8000/admin">admin page</a>: quick-test any string, manage the watchlist and blocklist rules, then rescan.</li>
+      </ol>
     </section>
   </main>
 </body>

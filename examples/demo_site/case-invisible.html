@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invisible character &mdash; Variant breakdown</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <div><span class="brand-name">Variant breakdown</span> <span class="brand-tag">invisible character</span></div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="spoofed.html">Attack catalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content">
+    <p><a class="back-link" href="spoofed.html">&larr; Back to attack catalog</a></p>
+    <h1 class="page-title mono">ad&#8203;min</h1>
+    <p class="page-sub">Pretends to be the handle <strong class="mono">admin</strong> &middot; Detector verdict: <span class="verdict-badge verdict-medium">Medium</span></p>
+
+    <section class="panel">
+      <h2>Character-by-character breakdown</h2>
+      <table class="user-table">
+        <thead><tr><th>Position</th><th>Rendered</th><th>Code point</th><th>Unicode name</th><th>Imitates</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td class="diff-char">&#8203;</td><td class="mono">U+200B</td><td>ZERO WIDTH SPACE</td><td class="mono">(nothing &mdash; invisible)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>How the detector sees it</h2>
+      <p>
+        The handle renders as <span class="mono">admin</span>, but an invisible character sits
+        between <span class="mono">d</span> and <span class="mono">m</span>: the account is a
+        different string that merely <em>displays</em> like the staff handle. Stage L1
+        (<span class="mono">invisible_character</span>) flags the zero-width space.
+      </p>
+      <p>
+        It stays MEDIUM rather than HIGH because usernames are not on the trusted-domain
+        watchlist, so no skeleton match confirms the impersonation target.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

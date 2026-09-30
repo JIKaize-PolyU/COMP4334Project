@@ -99,7 +99,7 @@ def chrome_canonicalize(text: str) -> str:
 def collect_demo_texts() -> dict[str, list[tuple[str, str]]]:
     """Extract candidates from each demo page; hrefs are A-label encoded."""
     pages: dict[str, list[tuple[str, str]]] = {}
-    for page in ("index.html", "spoofed.html", "guide.html"):
+    for page in ("index.html", "spoofed.html"):
         parser = CollectorMirror(BASE_URL + page)
         parser.feed((DEMO_DIR / page).read_text(encoding="utf-8"))
         pages[page] = list(parser.items)
@@ -133,9 +133,13 @@ EXPECTED: dict[str, dict[str, RiskLevel]] = {
         f"{CY_O}ctobank.example": RiskLevel.HIGH,  # spoofed brand header
         f"support_{CY_O}ctobank": RiskLevel.MEDIUM,  # staff impersonation handle
         "admin": RiskLevel.LOW,
+        # Mixed scripts without a watchlist target: MEDIUM (L2 only).
+        f"https://secure-раyment.example/pay": RiskLevel.MEDIUM,
+        f"https://{_alabel('secure-раyment.example')}/pay": RiskLevel.MEDIUM,
+        # Invisible zero-width space in a handle: MEDIUM (L1).
+        "ad​min": RiskLevel.MEDIUM,
         # Blocklist lures: no homoglyphs, caught by user regex rules (L4).
         "https://free-gift-claim.com/claim": RiskLevel.HIGH,
-        "https://login-secure-verify.net/": RiskLevel.HIGH,
         "https://wallet-airdrop.io/": RiskLevel.HIGH,
         "https://aattacker.com/": RiskLevel.HIGH,
     },
@@ -143,19 +147,10 @@ EXPECTED: dict[str, dict[str, RiskLevel]] = {
         "https://octobank.example/accounts": RiskLevel.LOW,
         "https://octobank.example/cards": RiskLevel.LOW,
         "https://mailnest.example": RiskLevel.LOW,
-        "https://learnhub.example": RiskLevel.LOW,
         "octobank.example": RiskLevel.LOW,  # legitimate brand header
-        "zhang_wei88": RiskLevel.LOW,
         "café_lover": RiskLevel.LOW,
         "张伟": RiskLevel.LOW,
         "support_octobank": RiskLevel.LOW,
-    },
-    "guide.html": {
-        f"p{CY_A}yp{CY_A}l.com": RiskLevel.HIGH,
-        f"g{GR_O}{GR_O}gle.com": RiskLevel.HIGH,
-        "rnicrosoft.com": RiskLevel.LOW,
-        f"{CY_A}mazon.com": RiskLevel.HIGH,
-        f"{CY_O}ctobank.example": RiskLevel.HIGH,
     },
 }
 
@@ -182,7 +177,7 @@ def test_demo_case_verdict(pipeline, page: str, text: str, expected: RiskLevel) 
 
 def test_extraction_covers_every_expected_case() -> None:
     """Sanity: the mirror found candidates on every demo page."""
-    for page in ("index.html", "spoofed.html", "guide.html"):
+    for page in ("index.html", "spoofed.html"):
         assert PAGES[page], f"no candidates extracted from {page}"
 
 

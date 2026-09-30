@@ -47,6 +47,30 @@
 
   rescanBtn.addEventListener("click", rescan);
 
+  // Add the current site to the whitelist and stop scanning it.
+  const whitelistBtn = document.getElementById("whitelist-btn");
+  whitelistBtn.addEventListener("click", async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !tab.url) return;
+    let host;
+    try {
+      host = new URL(tab.url).host; // includes the port
+    } catch (_) {
+      return;
+    }
+    if (!host) return;
+    const data = await chrome.storage.sync.get({
+      siteWhitelist: ["127.0.0.1:8000", "localhost:8000"],
+    });
+    if (!data.siteWhitelist.includes(host)) {
+      data.siteWhitelist.push(host);
+      await chrome.storage.sync.set({ siteWhitelist: data.siteWhitelist });
+    }
+    whitelistBtn.textContent = "Site excluded";
+    setTimeout(() => (whitelistBtn.textContent = "Don’t scan this site"), 1600);
+    rescan(); // collector now clears highlights and skips the site
+  });
+
   chrome.storage.sync.get({ enabled: true }, (data) => {
     enabledToggle.checked = data.enabled;
   });

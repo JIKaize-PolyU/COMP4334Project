@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>0ctoBank &mdash; Verify your account</title>
+  <title>Attack catalog &mdash; Homoglyph demo</title>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -16,35 +16,17 @@
       </div>
       <nav class="nav">
         <a href="index.html">Home</a>
-        <a href="spoofed.html">Look-alike page</a>
-        <a href="guide.html">Presenter guide</a>
+        <a href="spoofed.html">Attack catalog</a>
       </nav>
     </div>
   </header>
 
   <main class="content">
-    <h1 class="page-title">Urgent: verify your account</h1>
-    <p class="page-sub">This page imitates OctoBank using Unicode look-alikes. Annotated items are detected by the extension; click any of them for a full variant breakdown.</p>
-
-    <section class="panel login-form">
-      <h2>Verify now</h2>
-      <div class="row">
-        <label for="user">Username</label>
-        <input id="user" type="text" placeholder="your username">
-      </div>
-      <div class="row">
-        <label for="pass">Password</label>
-        <input id="pass" type="password" placeholder="••••••••">
-      </div>
-      <button class="btn" type="button">Verify (demo only)</button>
-    </section>
+    <h1 class="page-title">Attack catalog</h1>
+    <p class="page-sub">One typical attack per pipeline stage. Hover a highlight for the warning card; click any item for the full breakdown.</p>
 
     <section class="panel">
-      <h2>"Official" links (all malicious)</h2>
-      <div class="callout">
-        <strong>Demo note:</strong> each link renders like a trusted name but uses
-        look-alike code points. Hover a highlight for the warning card; click for the full breakdown.
-      </div>
+      <h2>Caught by L3 &mdash; skeleton match against the watchlist <span class="verdict-badge verdict-high">High</span></h2>
       <ul class="link-list">
         <li>
           <!-- Cyrillic а (U+0430) twice -->
@@ -62,16 +44,6 @@
             <span class="chip-label">Looks like</span><span class="mono">google.com</span>
             <span class="chip">ο U+03BF &rarr; o (&times;2)</span>
             <a class="detail-link" href="case-google.html">details &raquo;</a>
-          </div>
-        </li>
-        <li>
-          <!-- "rn" sequence imitating "m" -->
-          <a href="https://rnicrosoft.com/reset" data-case="rnicrosoft">https://rnicrosoft.com/reset</a>
-          <div class="variant-note">
-            <span class="chip-label">Looks like</span><span class="mono">microsoft.com</span>
-            <span class="chip">rn U+0072+U+006E &rarr; m</span>
-            <span class="chip-label">(known blind spot &mdash; not flagged)</span>
-            <a class="detail-link" href="case-rnicrosoft.html">details &raquo;</a>
           </div>
         </li>
         <li>
@@ -96,70 +68,90 @@
     </section>
 
     <section class="panel">
-      <h2>Chat lures (caught by the blocklist, not by look-alike analysis)</h2>
-      <div class="callout info">
-        <strong>Demo note:</strong> these addresses contain no look-alike characters at all.
-        They are <em>known-bad literal domains</em> the way they are posted in chats -- the
-        user-regex blocklist (pipeline L4) catches them, including spaced-out re-posts.
-      </div>
+      <h2>Caught by L4 &mdash; blocklist rules (no look-alike characters) <span class="verdict-badge verdict-high">High</span></h2>
       <ul class="link-list">
         <li>
           <a href="https://free-gift-claim.com/claim" data-case="blocklist">https://free-gift-claim.com/claim</a>
           <div class="variant-note">
-            <span class="chip-label">No homoglyphs</span>
-            <span class="chip">blocklist rule L4: free-gift-claim.(com|net)</span>
-            <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
-          </div>
-        </li>
-        <li>
-          <a href="https://login-secure-verify.net/" data-case="blocklist">https://login-secure-verify.net/</a>
-          <div class="variant-note">
-            <span class="chip-label">No homoglyphs</span>
-            <span class="chip">blocklist rule L4: login-secure-verify.(com|net)</span>
+            <span class="chip-label">Known-bad address</span>
+            <span class="chip">rule: free-gift-claim.(com|net)</span>
             <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
           </div>
         </li>
         <li>
           <a href="https://wallet-airdrop.io/" data-case="blocklist">https://wallet-airdrop.io/</a>
           <div class="variant-note">
-            <span class="chip-label">No homoglyphs</span>
-            <span class="chip">blocklist rule L4: wallet-airdrop.(com|net|io)</span>
+            <span class="chip-label">Known-bad address</span>
+            <span class="chip">rule: wallet-airdrop.(com|net|io)</span>
             <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
           </div>
         </li>
         <li>
           <a href="https://aattacker.com/" data-case="blocklist">https://aattacker.com/</a>
           <div class="variant-note">
-            <span class="chip-label">No homoglyphs</span>
-            <span class="chip">blocklist rule L4: aattacker.com</span>
+            <span class="chip-label">Known-bad address</span>
+            <span class="chip">rule: aattacker.com</span>
             <a class="detail-link" href="case-blocklist.html">details &raquo;</a>
           </div>
         </li>
       </ul>
-      <p class="page-sub" style="margin-top:12px">
-        The same lure re-posted with spacing obfuscation --
-        <span class="mono">a a t t a c k e r . c o m (remove the spaces)</span> -- is caught too;
-        paste it into the admin dashboard's quick test to see L4 fire after whitespace stripping.
+      <p class="page-sub" style="margin-top:10px">
+        Spaced-out re-posts (<span class="mono">a a t t a c k e r . c o m</span>) fire the same rule &mdash;
+        try it in the admin quick test.
       </p>
     </section>
 
     <section class="panel">
-      <h2>"Staff" accounts</h2>
-      <table class="user-table">
-        <thead><tr><th>Username</th><th>Claimed role</th><th>Variant</th></tr></thead>
+      <h2>Caught by L1 / L2 &mdash; structural warnings, no confirmed target <span class="verdict-badge verdict-medium">Medium</span></h2>
+      <ul class="link-list">
+        <li>
+          <!-- Cyrillic р and а, but imitates no watchlist name -->
+          <a href="https://secure-раyment.example/pay" data-case="mixedscript">https://secure-раyment.example/pay</a>
+          <div class="variant-note">
+            <span class="chip-label">Mixed scripts</span>
+            <span class="chip">р U+0440 &rarr; p</span>
+            <span class="chip">а U+0430 &rarr; a</span>
+            <a class="detail-link" href="case-mixedscript.html">details &raquo;</a>
+          </div>
+        </li>
+      </ul>
+      <table class="user-table" style="margin-top:10px">
+        <thead><tr><th>Username</th><th>Variant</th><th></th></tr></thead>
         <tbody>
-          <!-- Cyrillic о in a staff impersonation handle -->
           <tr>
-            <td class="username">support_оctobank</td>
-            <td>"staff"</td>
-            <td>
-              <span class="chip">о U+043E &rarr; o</span>
-              <a class="detail-link" href="case-username.html">details &raquo;</a>
-            </td>
+            <!-- Zero-width space (U+200B) between d and m -->
+            <td class="username">ad​min</td>
+            <td><span class="chip">invisible U+200B between d and m</span></td>
+            <td><a class="detail-link" href="case-invisible.html">details &raquo;</a></td>
           </tr>
-          <tr><td class="username">admin</td><td>"staff"</td><td class="chip-label">none &mdash; benign</td></tr>
+          <tr>
+            <!-- Cyrillic о in a staff impersonation handle -->
+            <td class="username">support_оctobank</td>
+            <td><span class="chip">о U+043E &rarr; o</span></td>
+            <td><a class="detail-link" href="case-username.html">details &raquo;</a></td>
+          </tr>
+          <tr>
+            <td class="username">admin</td>
+            <td class="chip-label" colspan="2">none &mdash; benign control</td>
+          </tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="panel">
+      <h2>Known blind spot <span class="verdict-badge verdict-low">Low</span></h2>
+      <ul class="link-list">
+        <li>
+          <!-- "rn" imitating "m": multi-char mappings are excluded from skeletons -->
+          <a href="https://rnicrosoft.com/reset" data-case="rnicrosoft">https://rnicrosoft.com/reset</a>
+          <div class="variant-note">
+            <span class="chip-label">Looks like</span><span class="mono">microsoft.com</span>
+            <span class="chip">rn U+0072+U+006E &rarr; m</span>
+            <span class="chip-label">not flagged &mdash; honest limitation</span>
+            <a class="detail-link" href="case-rnicrosoft.html">details &raquo;</a>
+          </div>
+        </li>
+      </ul>
     </section>
   </main>
   <script src="site.js"></script>

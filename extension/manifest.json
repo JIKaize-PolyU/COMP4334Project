@@ -3,7 +3,7 @@
   "name": "Unicode Homoglyph Detector",
   "version": "0.1.0",
   "description": "Highlights Unicode homoglyph phishing attempts on web pages using the local detection service (COMP 4334 course project).",
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab"],
   "host_permissions": ["http://127.0.0.1:8000/*"],
   "background": {
     "service_worker": "background/service_worker.js"
