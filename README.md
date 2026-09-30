@@ -21,7 +21,7 @@ entry points:
 | `service/` | FastAPI application, REST API, Jinja2 admin pages |
 | `cli/` | Typer command-line interface |
 | `extension/` | Chrome MV3 extension (vanilla JS, no build step) |
-| `experiments/` | Dataset generator, evaluation runner, ablation study |
+| `experiments/` | Dataset generators (core set + stage-coverage suite), method comparison, ablation, per-variant detection table |
 | `examples/demo_site/` | Local demo site with synthetic brands |
 | `tests/` | Unit and integration tests (pytest) |
 | `data/` | Unicode data files, watchlist, generated samples |

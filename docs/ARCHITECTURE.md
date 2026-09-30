@@ -140,13 +140,29 @@ LOW = dashed grey underline (below the default display threshold).
   the stage-coverage suite (`stage_suite.csv`, 210 rows, seed 43) adds the
   L1 and L4 attack families plus a mixed-case benign probe.
 - `scripts/run_experiments.sh` reproduces every CSV/PNG in
-  `experiments/results/`.
+  `experiments/results/`: method comparison (A0/A1/B/C/D), attack
+  strength, ablation (-L1..-L4), and the per-variant detection table.
 
 ## Failure modes and limits (honest list)
 
 - Whole-string spoofs in one non-Latin script are caught only when the
   skeleton matches a trusted name.
-- Multi-char sequence tricks (`rn` for `m`) evade the skeleton stage.
+- Multi-char sequence tricks (`rn` for `m`) evade every stage (0/40 in
+  the core dataset).
 - Detection depends on the watchlist; unknown brands are not protected.
-- Visual similarity is font-dependent; Unicode data versions drift.
-- The evaluation set is synthetic; real-world distributions differ.
+- `normalization_altered` fires on plain case changes, so mixed-case
+  visible URLs and usernames (`Cloudflare.com`) are MEDIUM (40/40 in the
+  stage-suite probe).
+- L2 treats every script mixture alike and flags normal Japanese
+  (Kana + Han; 4/17 Japanese benign names in the core dataset).
+- L1 folds case and applies NFKC before L3, which changes some
+  confusables (e.g. Greek capital iota, lunate sigma) so that 84 of 320
+  skeleton-preserving attacks lose their impersonation target and are
+  MEDIUM instead of HIGH; they are still flagged.
+- The service accepts cross-origin requests without authentication, so
+  a page open in the same browser could edit the watchlist or blocklist.
+- Visual similarity is font-dependent; Unicode data versions drift (the
+  pinned 16.0.0 file maps palochka U+04CF to `i`, 17.0.0 maps it to `l`).
+  NFKC and case folding come from Python's `unicodedata` (Unicode 14.0.0
+  on Python 3.11).
+- The evaluation sets are synthetic; real-world distributions differ.

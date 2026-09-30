@@ -22,6 +22,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   seed 43): invisible-insertion, compatibility-form, punycode A-label,
   and blocklist (literal + spaced) attack families, plus a mixed-case
   benign probe. The core dataset is unchanged.
+- Raw non-ASCII baseline A0 (input as received) next to A1 (non-ASCII
+  after L1 normalization).
+- Ablation now covers all four detection stages (-L1 via a passthrough
+  control, -L2, -L3, -L4) on the core and combined sets.
+- Per-variant detection table (`experiments/evaluation/variant_table.py`
+  -> `variant_detection.csv`): every attack/benign family against every
+  method and ablation variant.
 
 ### Changed
 - The automatic pipeline drops the placeholder BERT stage; the manual
@@ -30,6 +37,18 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Blocklist (L4) hits render as whole-string high risk in the card and
   admin quick test instead of per-layer character tables.
 - Demo site switched to a light theme; admin pages likewise.
+- Method `A_non_ascii` renamed `A1_normalized_non_ascii`; its docstring
+  now states that it tests the L1 output (it always did). Ablation variant
+  names are now `D_no_L1`..`D_no_L4`.
+
+### Evaluation snapshot (core seed 42 + stage suite seed 43)
+- Core dataset (700): A0 raw non-ASCII P=0.790 R=0.895 F1=0.839
+  FPR=0.317; A1 equals the former A; B, C, and D are unchanged
+  (D: P=0.989 R=0.900 F1=0.942 FPR=0.013).
+- Combined set (910): D P=0.923 R=0.930 F1=0.927 FPR=0.129; 40 of its
+  44 false positives are the mixed-case benign probe.
+- Ablation on the combined set: recall 0.768 without L1, 0.860 without
+  L2, 0.889 without L3, 0.842 without L4.
 
 ## [0.1.0] - 2026-09-28
 

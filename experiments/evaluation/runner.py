@@ -1,10 +1,15 @@
-"""Experiment runner: compare detection methods A/B/C/D on the dataset.
+"""Experiment runner: compare detection methods A0/A1/B/C/D on the dataset.
 
 Methods (all derived from one pipeline run per sample, so results are
 strictly comparable):
 
-- **A -- non-ASCII baseline**: flags any string containing a non-ASCII
-  character. The naive filter our proposal benchmarks against.
+- **A0 -- raw non-ASCII baseline**: flags any input string containing a
+  non-ASCII character, exactly as received. The naive filter our proposal
+  benchmarks against.
+- **A1 -- non-ASCII after L1**: the same test applied to the L1 output
+  (punycode decoded, case folded, NFKC). Separating A0 from A1 shows that
+  normalization is preprocessing: it recovers punycode spoofs but folds
+  compatibility-form spoofs back to plain ASCII.
 - **B -- script mixing**: flags strings with more than one real script.
 - **C -- skeleton match**: flags strings whose skeleton equals a trusted
   name's skeleton while the raw string differs.
@@ -40,9 +45,19 @@ from unicode_detector.pipeline.factory import create_default_pipeline
 logger = logging.getLogger(__name__)
 
 DATASET_PATH = PROJECT_ROOT / "experiments" / "datasets" / "homoglyph_dataset.csv"
+STAGE_SUITE_PATH = PROJECT_ROOT / "experiments" / "datasets" / "stage_suite.csv"
 RESULTS_DIR = PROJECT_ROOT / "experiments" / "results"
 
 _FLAGGED = {RiskLevel.MEDIUM, RiskLevel.HIGH}
+
+#: Method keys in report order (baselines first, full pipeline last).
+METHODS = (
+    "A0_raw_non_ascii",
+    "A1_normalized_non_ascii",
+    "B_script_mixing",
+    "C_skeleton_match",
+    "D_combined",
+)
 
 
 def load_dataset(path: Path = DATASET_PATH) -> list[dict]:
@@ -52,18 +67,19 @@ def load_dataset(path: Path = DATASET_PATH) -> list[dict]:
 
 
 def method_flags(result: AnalysisResult) -> dict[str, bool]:
-    """Derive the four method decisions from one pipeline result."""
+    """Derive every method decision from one pipeline result."""
     rules = {finding.rule for finding in result.findings}
     return {
-        "A_non_ascii": any(not char.isascii() for char in result.normalized),
+        "A0_raw_non_ascii": any(not char.isascii() for char in result.text),
+        "A1_normalized_non_ascii": any(not char.isascii() for char in result.normalized),
         "B_script_mixing": "mixed_scripts" in rules,
         "C_skeleton_match": "trusted_name_skeleton_match" in rules,
         "D_combined": result.risk in _FLAGGED,
     }
 
 
-def run_method_comparison(rows: list[dict]) -> list[dict]:
-    """Score methods A-D over the dataset; return one metrics dict each."""
+def run_method_comparison(rows: list[dict]) -> tuple[list[dict], list[AnalysisResult]]:
+    """Score every method over the dataset; return one metrics dict each."""
     pipeline = create_default_pipeline(Settings())
     labels = [row["label"] for row in rows]
     flags_by_method: dict[str, list[bool]] = defaultdict(list)
@@ -75,7 +91,7 @@ def run_method_comparison(rows: list[dict]) -> list[dict]:
             flags_by_method[method].append(flagged)
 
     table = []
-    for method in ("A_non_ascii", "B_script_mixing", "C_skeleton_match", "D_combined"):
+    for method in METHODS:
         metrics = compute_binary_metrics(labels, flags_by_method[method])
         table.append({"method": method, **metrics.to_dict()})
     return table, results
