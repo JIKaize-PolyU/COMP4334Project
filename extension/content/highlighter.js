@@ -25,6 +25,22 @@
   const resultStore = new WeakMap();
   let listenersAttached = false;
 
+  // Delayed-hide state: the card must survive the pointer travelling the
+  // few pixels between the marked text and the card (where the Ask LLM
+  // button lives), so hiding is always scheduled, never immediate.
+  const HIDE_DELAY_MS = 350;
+  let hideTimer = null;
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideCard, HIDE_DELAY_MS);
+  }
+
+  function cancelHide() {
+    clearTimeout(hideTimer);
+    hideTimer = null;
+  }
+
   /** Inject highlight and card styles once. */
   function ensureStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -231,11 +247,12 @@
       card = document.createElement("div");
       card.id = CARD_ID;
       // Leaving the card (and not returning to a marked node) closes it.
+      card.addEventListener("mouseenter", cancelHide);
       card.addEventListener("mouseleave", (event) => {
         const backToNode = event.relatedTarget && event.relatedTarget.closest
           ? event.relatedTarget.closest(`[${MARK_ATTR}]`)
           : null;
-        if (!backToNode) hideCard();
+        if (!backToNode) scheduleHide();
       });
       document.documentElement.appendChild(card);
     }
@@ -348,13 +365,21 @@
     if (card) card.style.display = "none";
   }
 
-  /** Short context snippet around the flagged node for the LLM prompt. */
+  /** Short context snippet around the flagged node for the LLM prompt.
+
+      Detector-UI annotations (variant chips, "details" links, callouts)
+      are stripped first: they describe the attack and would bias the
+      model towards "this is a demo, hence safe". */
   function contextSnippet(node) {
     const scope = node.closest
       ? node.closest("section, article, li, td, div, p")
       : null;
-    const text = ((scope && scope.textContent) || "").replace(/\s+/g, " ").trim();
-    return text.slice(0, 300);
+    if (!scope || !scope.cloneNode) return "";
+    const clone = scope.cloneNode(true);
+    clone
+      .querySelectorAll(".variant-note, .chip, .chip-label, .detail-link, .callout")
+      .forEach((el) => el.remove());
+    return (clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 300);
   }
 
   /** Run the manual LLM review and render the verdict inside the card. */
@@ -409,6 +434,7 @@
         : null;
       const entry = node ? resultStore.get(node) : null;
       if (entry) {
+        cancelHide();
         showCard(node, entry.result, entry.kind);
       }
     });
@@ -416,13 +442,10 @@
       const node = event.target && event.target.closest
         ? event.target.closest(`[${MARK_ATTR}]`)
         : null;
-      // Keep the card open while the pointer is on the card itself (the
-      // Ask LLM button lives there).
-      const enteringCard = event.relatedTarget && event.relatedTarget.closest
-        ? event.relatedTarget.closest(`#${CARD_ID}`)
-        : null;
-      if (node && !node.contains(event.relatedTarget) && !enteringCard) {
-        hideCard();
+      // The card's own mouseenter cancels the timer, so scheduling here is
+      // safe even when the pointer is travelling towards the card.
+      if (node && !node.contains(event.relatedTarget)) {
+        scheduleHide();
       }
     });
     document.addEventListener("scroll", hideCard, true);

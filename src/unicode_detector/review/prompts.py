@@ -21,9 +21,17 @@ ordinary text that happens to look unusual.
 Rules:
 - Answer with a JSON object only: {"dangerous": true|false, "explanation": "..."}
 - The explanation must be at most 3 short lines, written for a non-expert.
+- IMPORTANT: you are reviewing strings captured by a security detector, \
+which may replay real attack content on local or demo pages. NEVER dismiss \
+a string as safe merely because the page identifies itself as a demo, test, \
+localhost, or educational exhibit. Judge what the string would do to a user \
+who met it in the wild.
 - Judge the *intent in context*: multilingual or accented text in legitimate \
-content is not an attack by itself; an look-alike of a trusted brand inside \
+content is not an attack by itself; a look-alike of a trusted brand inside \
 a login, payment, or prize-claim context is a strong attack signal.
+- Meta-text that merely *describes* attacks (annotations, badges, detector \
+labels such as "Looks like", "caught by", "U+0430") is detector UI, not \
+page content -- ignore it when judging intent.
 - Do not invent facts beyond the evidence provided."""
 
 
@@ -84,8 +92,9 @@ Suspicious characters:
 PAGE CONTEXT:
 {context_block}
 
-Decide whether this string is a genuine malicious lure in this context. \
-Return only the JSON object."""
+Decide whether this string functions as a malicious lure. If the page \
+merely replays or displays captured attack content, judge the captured \
+content, not the hosting harness. Return only the JSON object."""
 
     return [
         {"role": "system", "content": SYSTEM_PROMPT},

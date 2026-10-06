@@ -41,6 +41,14 @@ def test_system_prompt_enforces_binary_json_and_short_explanation() -> None:
     assert "JSON object only" in SYSTEM_PROMPT
 
 
+def test_system_prompt_resists_demo_page_bias() -> None:
+    # Regression for the observed failure: the model must not dismiss a
+    # string as safe merely because the page is a demo/localhost replay.
+    assert "NEVER dismiss" in SYSTEM_PROMPT
+    assert "localhost" in SYSTEM_PROMPT
+    assert "detector UI" in SYSTEM_PROMPT
+
+
 def test_prompt_works_without_context(pipeline) -> None:
     request = ReviewRequest(text="aattacker.com")
     analysis = pipeline.analyze("aattacker.com")
