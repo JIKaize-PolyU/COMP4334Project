@@ -10,7 +10,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PYTHON_BIN="${PYTHON_BIN:-python}"
+if [ -x .venv/bin/python ]; then
+  PYTHON_BIN="${PYTHON_BIN:-.venv/bin/python}"
+else
+  PYTHON_BIN="${PYTHON_BIN:-python}"
+fi
 PORT="${PORT:-8000}"
 NO_KILL="${NO_KILL:-0}"
 

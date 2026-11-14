@@ -347,7 +347,7 @@ def _write_rows(output_path: Path, rows: list[dict]) -> Path:
     """Write labeled rows (ids assigned in order) with the shared schema."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDNAMES)
+        writer = csv.DictWriter(handle, fieldnames=FIELDNAMES, lineterminator="\n")
         writer.writeheader()
         for index, row in enumerate(rows, start=1):
             writer.writerow({"id": index, **row})

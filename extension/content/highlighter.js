@@ -30,9 +30,12 @@
   // button lives), so hiding is always scheduled, never immediate.
   const HIDE_DELAY_MS = 350;
   let hideTimer = null;
+  let reviewPinned = false;
+  const reviewResults = new WeakMap();
 
   function scheduleHide() {
     clearTimeout(hideTimer);
+    if (reviewPinned) return;
     hideTimer = setTimeout(hideCard, HIDE_DELAY_MS);
   }
 
@@ -87,6 +90,11 @@
         align-items: flex-start;
         gap: 8px;
         flex-direction: column;
+      }
+      #uhd-warning-card .uhd-close {
+        position: absolute; top: 7px; right: 8px;
+        background: transparent; border: 0; color: #CBD5E1;
+        font-size: 20px; cursor: pointer;
       }
       #uhd-warning-card .uhd-ask-btn {
         background: transparent;
@@ -264,6 +272,12 @@
     const model = buildCardModel(result);
     const card = ensureCard();
     card.textContent = "";
+    const closeButton = document.createElement("button");
+    closeButton.className = "uhd-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close warning card");
+    closeButton.addEventListener("click", hideCard);
+    card.appendChild(closeButton);
 
     const head = document.createElement("div");
     head.className = "uhd-card-head";
@@ -346,6 +360,7 @@
     askButton.textContent = "Ask LLM";
     askButton.addEventListener("click", () => runLlmReview(actions, node, result, kind));
     actions.appendChild(askButton);
+    if (reviewResults.has(result)) renderReviewVerdict(actions, reviewResults.get(result));
     card.appendChild(actions);
 
     // Position below the node; flip above when there is not enough room.
@@ -361,6 +376,8 @@
   }
 
   function hideCard() {
+    reviewPinned = false;
+    cancelHide();
     const card = document.getElementById(CARD_ID);
     if (card) card.style.display = "none";
   }
@@ -384,6 +401,8 @@
 
   /** Run the manual LLM review and render the verdict inside the card. */
   async function runLlmReview(container, node, result, kind) {
+    cancelHide();
+    reviewPinned = true;
     container.textContent = "";
     const loading = document.createElement("span");
     loading.className = "uhd-meta";
@@ -406,6 +425,12 @@
       verdict = null;
     }
 
+    reviewResults.set(result, verdict);
+    renderReviewVerdict(container, verdict);
+  }
+
+  /** Render the response without losing it when the card is reopened. */
+  function renderReviewVerdict(container, verdict) {
     container.textContent = "";
     if (!verdict || verdict.error) {
       const note = document.createElement("div");
@@ -429,6 +454,7 @@
     if (listenersAttached) return;
     listenersAttached = true;
     document.addEventListener("mouseover", (event) => {
+      if (reviewPinned) return;
       const node = event.target && event.target.closest
         ? event.target.closest(`[${MARK_ATTR}]`)
         : null;
@@ -449,6 +475,15 @@
       }
     });
     document.addEventListener("scroll", hideCard, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hideCard();
+    });
+    document.addEventListener("click", (event) => {
+      const card = document.getElementById(CARD_ID);
+      // The review handler replaces its button before this event bubbles.
+      // composedPath still records that the click originated in the card.
+      if (reviewPinned && card && !event.composedPath().includes(card)) hideCard();
+    });
   }
 
   /** Remove all previous highlights and the card. */
@@ -487,7 +522,7 @@
       resultStore.set(item.node, { result, kind: item.kind });
     });
 
-    chrome.storage.local.set({ [`uhd:summary`]: summary });
+    chrome.runtime.sendMessage({ type: "uhd:summary", summary }).catch(() => {});
   }
 
   window.UhdHighlighter = { apply, clear, buildCardModel };

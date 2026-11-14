@@ -29,12 +29,18 @@
 
   /** Show the last scan summary stored by the content script. */
   async function refreshSummary() {
-    const data = await chrome.storage.local.get("uhd:summary");
-    const summary = data["uhd:summary"] || { scanned: 0, flagged: 0, highest: "low" };
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const key = `uhd:summary:${tab && tab.id}`;
+    const data = await chrome.storage.local.get(key);
+    const summary = data[key] || { scanned: 0, flagged: 0, highest: "low" };
     flaggedCount.textContent = summary.flagged;
     highestRisk.textContent = summary.highest;
     highestRisk.className = "badge badge-" + summary.highest;
   }
+
+  chrome.storage.onChanged.addListener((_changes, area) => {
+    if (area === "local") refreshSummary();
+  });
 
   /** Ask the active tab to rescan. */
   async function rescan() {

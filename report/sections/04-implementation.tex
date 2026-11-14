@@ -95,9 +95,7 @@ while analyses are running.
 \label{sec:impl-service}
 
 \filepath{service/main.py} builds the FastAPI application, loads the
-pipeline once, and binds to \spec{127.0.0.1} only. CORS is permissive
-because the service worker calls it from arbitrary page origins; this is
-acceptable only because the service is unreachable from the network.
+pipeline once, and binds to \spec{127.0.0.1} only. \filepath{service/security.py} accepts browser origins from the local admin and Chrome extensions, rejects other browser origins before API processing, and rejects non-local Host headers. Store-changing endpoints require a random per-process \texttt{X-Local-Token}; same-origin admin HTML supplies it to the fetch wrapper. Admin responses disable caching and framing. The extension needs no store-write token.
 Table~\ref{tab:api} lists the REST API. The admin pages are rendered with
 Jinja2 and use the same API a third-party client would.
 
@@ -129,8 +127,7 @@ full analysis with the variant table. The \emph{watchlist} and \emph{rules}
 pages provide create/delete operations, bulk import, and a live pattern
 tester. An \emph{architecture} page explains the system to demo visitors.
 Edits take effect on the next analysis without a restart. The service has
-no authentication; \filepath{docs/DEPLOYMENT.md} states that it must never
-be exposed beyond the local machine.
+no user-account login; origin checks and the admin token protect against cross-site browser requests, while other local processes remain trusted. \filepath{docs/DEPLOYMENT.md} keeps deployment restricted to the local machine.
 
 % ----------------------------------------------------------------------
 \subsection{Chrome extension}
@@ -166,14 +163,13 @@ risk badge, the analyzed text with the triggering characters marked, the
 impersonation target if any, and a table of variant rows (character, code
 point, imitated character, catching rules). For a blocklist hit the card
 states ``Known malicious address'' and the matching rule, since
-per-character rows mean nothing there. The card ends with the ``Ask LLM''
-button.
+per-character rows mean nothing there. The card ends with the ``Ask LLM'' button. An explicit review pins the card through loading and completion; its answer is retained when the same analysis is reopened. A close button, Escape, an outside click or scrolling dismisses it.
 
 \paragraph{Popup and options.} The popup shows the service status, the
 number of flagged strings and the highest risk on the current page, an
 on/off toggle, a rescan button, a one-click whitelist button, and a link to
 the admin page. The options page sets the server URL, the minimum risk to
-highlight, and the site whitelist.
+highlight, and the site whitelist. Scan summaries are stored per tab and cleared when scanning is disabled, excluded or offline; settings changes trigger rescans in loaded tabs.
 
 % ----------------------------------------------------------------------
 \subsection{Manual LLM second opinion}
@@ -192,8 +188,7 @@ enforces by truncation. The client retries once on HTTP 429, 502, or 503
 and strips Markdown fences around the JSON. The API key lives in a local,
 git-ignored \filepath{.env} file and never reaches the extension. Any
 failure returns HTTP 503 and the card shows ``unavailable''; detection is
-unaffected. \todo{add the model/provider version actually used for the
-demo screenshots.}
+unaffected. The captured demonstration used OpenCode Go's \texttt{deepseek-v4.1-flash} model identifier on 14 November 2026. \todo{The provider does not expose an immutable model revision in the captured response; record it if one becomes available.}
 
 % ----------------------------------------------------------------------
 \subsection{CLI, experiment harness, and tests}
@@ -208,7 +203,7 @@ strength); \filepath{ablation.py} (variants $-$L1 to $-$L4, where the L1
 passthrough control lives); and \filepath{variant_table.py} (every family
 against every method and variant). One script reproduces all artifacts.
 
-The test suite has 96 pytest cases, 55 unit tests and 41 integration
+The test suite has 108 pytest cases, 63 unit tests and 45 integration
 tests. Unit tests cover each core module and stage, the prompt contract,
 review error handling with a mocked client, and the experiment code,
 including an unchanged regeneration of the core dataset. Integration
@@ -218,4 +213,13 @@ Python mirror of the collector's extraction rules, including Chrome's
 A-label canonicalization of \texttt{href}, and asserts the expected verdict
 for each of the 27 demo candidates, so the demo cannot drift away from the
 detector. Tests redirect every writable store to a temporary directory and
-never touch the seed data.
+never touch the seed data. Four additional Node regression tests cover tab-specific summaries, popup refresh, transport failure and retained review answers.
+
+
+A manual Chrome test on the local Mac verified the extension's stage cards,
+legitimate controls, live LLM response, popup counts, enable toggle,
+whitelist, threshold settings, dynamic email variants, and recovery after
+stopping and restarting the backend. The admin test added and removed a
+temporary watchlist entry and added, toggled, tested and deleted a temporary
+rule. Seed records were restored and checked against the repository.
+\filepath{docs/VALIDATION.md} records the exercised paths and their limits.

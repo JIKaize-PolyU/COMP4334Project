@@ -26,8 +26,12 @@ function showToast(message, isError) {
 /** Thin fetch wrapper with JSON handling and error surfacing. */
 async function apiFetch(path, options = {}) {
   const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Local-Token": document.querySelector('meta[name="local-api-token"]').content,
+      ...(options.headers || {}),
+    },
   });
   if (!response.ok) {
     let detail = response.statusText;

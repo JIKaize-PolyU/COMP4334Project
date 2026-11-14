@@ -80,11 +80,10 @@ is advisory and never changes the rule-based risk level.
 
 ### Design decisions worth knowing
 
-- **Skeletons use single-code-point mappings only (SL/SA).** Multi-char
-  mappings like `m -> rn` are excluded: applying them would rewrite
-  legitimate ASCII (`paypal.com` -> `paypal.corn`) and break symmetry with
-  trusted-name skeletons. The cost is a known blind spot for
-  multi-char-sequence attacks, which the evaluation quantifies.
+- **Skeletons use single-code-point targets only.** This prototype keeps
+  comparisons length-preserving and excludes sequence expansions such as
+  `m -> rn`. Consistent expansion on both input and watchlist would be
+  possible; the present subset leaves multi-character attacks undetected.
 - **`confusable_characters` is informational.** Nearly every non-ASCII
   character has a documented look-alike, so mere presence cannot escalate
   risk without flooding benign multilingual text with false alarms.
@@ -150,19 +149,31 @@ LOW = dashed grey underline (below the default display threshold).
 - Multi-char sequence tricks (`rn` for `m`) evade every stage (0/40 in
   the core dataset).
 - Detection depends on the watchlist; unknown brands are not protected.
-- `normalization_altered` fires on plain case changes, so mixed-case
-  visible URLs and usernames (`Cloudflare.com`) are MEDIUM (40/40 in the
-  stage-suite probe).
+- Case-only changes are no longer warnings: all 40 mixed-case benign
+  probes stay LOW. NFKC compatibility changes still raise MEDIUM.
 - L2 treats every script mixture alike and flags normal Japanese
   (Kana + Han; 4/17 Japanese benign names in the core dataset).
-- L1 folds case and applies NFKC before L3, which changes some
-  confusables (e.g. Greek capital iota, lunate sigma) so that 84 of 320
-  skeleton-preserving attacks lose their impersonation target and are
-  MEDIUM instead of HIGH; they are still flagged.
-- The service accepts cross-origin requests without authentication, so
-  a page open in the same browser could edit the watchlist or blocklist.
+- L3 checks the preserved pre-normalization source when the normalized
+  skeleton has no target. This recovers all 84 previously lost core-set
+  targets. Raw-match evidence lists source code points without attaching
+  raw positions to a transformed string.
+- The service allows local-admin and Chrome-extension browser origins,
+  rejects other Origin values and non-local Host headers, and protects
+  store edits with a random per-process admin token. Other local processes
+  and installed extensions remain within the trust boundary.
 - Visual similarity is font-dependent; Unicode data versions drift (the
   pinned 16.0.0 file maps palochka U+04CF to `i`, 17.0.0 maps it to `l`).
   NFKC and case folding come from Python's `unicodedata` (Unicode 14.0.0
   on Python 3.11).
 - The evaluation sets are synthetic; real-world distributions differ.
+
+## Verified local integration
+
+See `docs/VALIDATION.md` for the 14 November 2026 Chrome/backend check.
+The review card stays open for a requested review and retains its result.
+Scan summaries are per tab, clear when scanning is disabled/excluded/offline,
+and settings changes trigger rescans in loaded pages.
+
+Report diagrams are editable SVGs in `report/figures/`; matching vector
+PDFs are exported by `scripts/render_report_diagrams.py`. Numeric table
+rows are regenerated from evaluation CSVs by `scripts/update_report_tables.py`.

@@ -29,6 +29,7 @@ class NormalizationStage:
         # analysis sees what the victim saw. Non-domain inputs pass through.
         decoded_domain = decode_domain(ctx.original)
         source = decoded_domain if decoded_domain is not None else ctx.original
+        ctx.analysis_source = source
 
         normalized = unicodedata.normalize("NFKC", source.casefold())
         ctx.normalized = normalized
@@ -51,13 +52,16 @@ class NormalizationStage:
         # Compare against the analysis source (decoded domain or original
         # text), not the raw input: extracting the host from a URL is not a
         # normalization change and must never count as one.
-        if normalized != source:
+        # Letter case alone is not evidence of impersonation. Check NFKC
+        # before and after folding so compatibility forms remain visible.
+        if (unicodedata.normalize("NFKC", source) != source
+                or normalized != source.casefold()):
             ctx.findings.append(
                 LayerFinding(
                     layer=LAYER,
                     rule="normalization_altered",
                     evidence=(
-                        "NFKC/case folding changed the string; visually identical "
+                        "Unicode compatibility normalization changed the string; visually identical "
                         "text may use non-canonical code points."
                     ),
                 )

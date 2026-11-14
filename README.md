@@ -35,7 +35,7 @@ entry points:
 # 1. Create the environment (conda preferred; pip fallback supported)
 conda env create -f environment.yml
 conda activate comp4334-homoglyph
-# or: python -m venv .venv && pip install -r requirements.txt
+# or: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-lock.txt
 
 # 2. Install the core package in editable mode
 pip install -e .
@@ -79,3 +79,14 @@ that fired, so results are explainable rather than a bare verdict.
 Group 8 — JI Kaize, ZHONG Yuanyi, FANG Xinran, WU Shihui.
 
 Development rules for contributors are documented in `docs/AGREEMENT.md`.
+
+## Verified local deployment
+
+The backend and Chrome extension were exercised together on the local Mac;
+see `docs/VALIDATION.md`. Launch scripts prefer the installed `.venv`.
+The tested dependencies are pinned in `requirements-lock.txt`. The admin
+protects store writes with a local token and rejects foreign browser origins.
+
+The report includes editable SVG diagrams, vector PDF exports, ten actual
+UI screenshots, and numeric tables regenerated from the evaluation CSVs.
+Open report items remain marked in red.

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="960" viewBox="0 0 1450 960">
+<rect width="100%" height="100%" fill="white"/>
+<text x="45" y="45" font-family="Times New Roman" font-size="33" font-weight="bold" fill="#17253A" text-anchor="start">Input identifier</text>
+<text x="350" y="45" font-family="Times New Roman" font-size="27" font-weight="normal" fill="#56657A" text-anchor="start">link target / visible URL / username</text>
+<g id="normalization"><rect x="45" y="100" width="1030" height="125" rx="6" fill="#F5F8FC" stroke="#2457A6" stroke-width="2"/>
+<text x="65" y="137" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#2457A6" text-anchor="start">L1  Normalize</text>
+<text x="65" y="174" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Decode host and punycode; preserve pre-normalization text</text>
+<text x="65" y="206" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Casefold + NFKC; compatibility and invisible-character findings</text>
+</g>
+<polyline points="560,225 560,260" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="560,260 554,248 566,248" fill="#2457A6"/>
+<polyline points="1075,165 1220,165" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1220,165 1208,159 1208,171" fill="#16786D"/>
+<g id="scripts"><rect x="45" y="260" width="1030" height="125" rx="6" fill="#F5F8FC" stroke="#2457A6" stroke-width="2"/>
+<text x="65" y="297" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#2457A6" text-anchor="start">L2  Analyze scripts</text>
+<text x="65" y="334" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Ignore Common / Inherited; inspect writing-system combinations</text>
+<text x="65" y="366" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">More than one non-neutral script → mixed_scripts</text>
+</g>
+<polyline points="560,385 560,420" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="560,420 554,408 566,408" fill="#2457A6"/>
+<polyline points="1075,325 1220,325" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1220,325 1208,319 1208,331" fill="#16786D"/>
+<g id="skeleton"><rect x="45" y="420" width="1030" height="125" rx="6" fill="#F5F8FC" stroke="#2457A6" stroke-width="2"/>
+<text x="65" y="457" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#2457A6" text-anchor="start">L3  Match skeletons</text>
+<text x="65" y="494" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Try normalized and preserved text against the trusted-name index</text>
+<text x="65" y="526" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Different identifier + same skeleton → impersonation target</text>
+</g>
+<polyline points="560,545 560,580" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="560,580 554,568 566,568" fill="#2457A6"/>
+<polyline points="1075,485 1220,485" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1220,485 1208,479 1208,491" fill="#16786D"/>
+<g id="regex"><rect x="45" y="580" width="1030" height="125" rx="6" fill="#F5F8FC" stroke="#2457A6" stroke-width="2"/>
+<text x="65" y="617" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#2457A6" text-anchor="start">L4  Apply blocklist</text>
+<text x="65" y="654" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Match enabled regex rules to normalized and whitespace-stripped text</text>
+<text x="65" y="686" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Known-malicious address → user_rule finding</text>
+</g>
+<polyline points="560,705 560,740" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="560,740 554,728 566,728" fill="#2457A6"/>
+<polyline points="1075,645 1220,645" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1220,645 1208,639 1208,651" fill="#16786D"/>
+<polyline points="560,60 560,100" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="560,100 554,88 566,88" fill="#2457A6"/>
+<line x1="1220" y1="165" x2="1220" y2="820" stroke="#16786D" stroke-width="3"/>
+<text x="1255" y="335" font-family="Times New Roman" font-size="28" font-weight="bold" fill="#16786D" text-anchor="start">Structured</text>
+<text x="1255" y="370" font-family="Times New Roman" font-size="28" font-weight="bold" fill="#16786D" text-anchor="start">findings</text>
+<text x="1255" y="425" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#56657A" text-anchor="start">Rule</text>
+<text x="1255" y="460" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#56657A" text-anchor="start">Evidence</text>
+<text x="1255" y="495" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#56657A" text-anchor="start">Positions</text>
+<g id="risk"><rect x="45" y="740" width="1030" height="155" rx="6" fill="#EDF6F3" stroke="#16786D" stroke-width="2"/>
+<text x="65" y="777" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#16786D" text-anchor="start">L5  Aggregate risk</text>
+<text x="65" y="814" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">HIGH: trusted-name match or blocklist hit</text>
+<text x="65" y="846" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">MEDIUM: script mixing, invisible characters or compatibility change</text>
+<text x="65" y="878" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">LOW: no escalating finding</text>
+</g>
+<polyline points="1220,820 1075,820" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1075,820 1087,814 1087,826" fill="#16786D"/>
+<text x="45" y="940" font-family="Times New Roman" font-size="28" font-weight="bold" fill="#17253A" text-anchor="start">Output: risk + matched name + findings + per-character evidence</text>
+</svg>

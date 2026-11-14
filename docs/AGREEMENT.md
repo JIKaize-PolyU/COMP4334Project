@@ -65,7 +65,7 @@ apply to every commit; reviewers should reject PRs that violate them.
 
 ## 7. Scope control (what we agreed NOT to build)
 
-- No training of ML models (the BERT layer is an optional adapter only).
+- No training of ML models (the optional LLM review is manual and advisory).
 - No performance/scalability experiments (RQ4) or deep threshold sweeps.
 - No real-world crawling or testing against live sites; the demo uses the
   local synthetic demo site only.

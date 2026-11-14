@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<rect width="100%" height="100%" fill="white"/>
+<text x="35" y="42" font-family="Times New Roman" font-size="33" font-weight="bold" fill="#17253A" text-anchor="start">Chrome browser</text>
+<text x="575" y="42" font-family="Times New Roman" font-size="33" font-weight="bold" fill="#17253A" text-anchor="start">Local service · 127.0.0.1:8000</text>
+<text x="1130" y="42" font-family="Times New Roman" font-size="33" font-weight="bold" fill="#17253A" text-anchor="start">Shared Python core</text>
+<g id="collector"><rect x="35" y="85" width="350" height="145" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="55" y="122" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Content scripts</text>
+<text x="55" y="159" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Collect links, URLs, handles</text>
+<text x="55" y="191" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Render highlights + evidence</text>
+</g>
+<g id="worker"><rect x="35" y="305" width="350" height="145" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="55" y="342" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Service worker</text>
+<text x="55" y="379" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Batch /analyze requests</text>
+<text x="55" y="411" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Manual /llm-review only</text>
+</g>
+<g id="controls"><rect x="35" y="520" width="350" height="145" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="55" y="557" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Popup and options</text>
+<text x="55" y="594" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Status, rescan, threshold</text>
+<text x="55" y="626" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Enable toggle, site whitelist</text>
+</g>
+<polyline points="210,230 210,305" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="210,305 204,293 216,293" fill="#2457A6"/>
+<polyline points="210,520 210,450" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="210,450 204,462 216,462" fill="#2457A6"/>
+<text x="35" y="705" font-family="Times New Roman" font-size="25" font-weight="normal" fill="#56657A" text-anchor="start">No detection logic in the extension</text>
+<g id="api"><rect x="575" y="85" width="370" height="145" rx="6" fill="#EEF4FC" stroke="#2457A6" stroke-width="2"/>
+<text x="595" y="122" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#2457A6" text-anchor="start">REST API</text>
+<text x="595" y="159" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">/analyze → ordered verdicts</text>
+<text x="595" y="191" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Allowed browser origins</text>
+</g>
+<g id="admin"><rect x="575" y="305" width="370" height="145" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="595" y="342" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Admin pages</text>
+<text x="595" y="379" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Dashboard, watchlist, rules</text>
+<text x="595" y="411" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Token-protected store edits</text>
+</g>
+<g id="review"><rect x="575" y="520" width="370" height="145" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="595" y="557" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Review service</text>
+<text x="595" y="594" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Fresh pipeline evidence</text>
+<text x="595" y="626" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Page context → JSON verdict</text>
+</g>
+<polyline points="385,345 475,345 475,160 575,160" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="575,160 563,154 563,166" fill="#2457A6"/>
+<text x="398" y="145" font-family="Times New Roman" font-size="25" font-weight="normal" fill="#2457A6" text-anchor="start">texts</text>
+<polyline points="575,200 505,200 505,390 385,390" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="385,390 397,384 397,396" fill="#2457A6"/>
+<text x="398" y="422" font-family="Times New Roman" font-size="25" font-weight="normal" fill="#2457A6" text-anchor="start">verdicts</text>
+<polyline points="385,435 445,435 445,590 575,590" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="575,590 563,584 563,596" fill="#2457A6"/>
+<text x="395" y="510" font-family="Times New Roman" font-size="24" font-weight="normal" fill="#2457A6" text-anchor="start">user click</text>
+<g id="pipeline"><rect x="1130" y="85" width="335" height="245" rx="6" fill="#EDF6F3" stroke="#16786D" stroke-width="2"/>
+<text x="1150" y="122" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#16786D" text-anchor="start">DetectionPipeline</text>
+<text x="1150" y="159" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">L1  Normalization</text>
+<text x="1150" y="191" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">L2  Script mixing</text>
+<text x="1150" y="223" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">L3  Skeleton matching</text>
+<text x="1150" y="255" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">L4  Regex blocklist</text>
+<text x="1150" y="287" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">L5  Risk aggregation</text>
+</g>
+<g id="data"><rect x="1130" y="520" width="335" height="145" rx="6" fill="#EDF6F3" stroke="#16786D" stroke-width="2"/>
+<text x="1150" y="557" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#16786D" text-anchor="start">Shared data stores</text>
+<text x="1150" y="594" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Unicode 16.0.0 files</text>
+<text x="1150" y="626" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Trusted names + regex rules</text>
+</g>
+<polyline points="945,160 1130,160" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1130,160 1118,154 1118,166" fill="#16786D"/>
+<text x="975" y="145" font-family="Times New Roman" font-size="24" font-weight="normal" fill="#16786D" text-anchor="start">analyze</text>
+<polyline points="1297,520 1297,330" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1297,330 1291,342 1303,342" fill="#16786D"/>
+<polyline points="945,375 1040,375 1040,590 1130,590" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="1130,590 1118,584 1118,596" fill="#16786D"/>
+<text x="960" y="415" font-family="Times New Roman" font-size="24" font-weight="normal" fill="#16786D" text-anchor="start">read / edit</text>
+<polyline points="945,555 1090,555 1090,260 1130,260" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1130,260 1118,254 1118,266" fill="#16786D"/>
+<text x="980" y="495" font-family="Times New Roman" font-size="24" font-weight="normal" fill="#16786D" text-anchor="start">evidence</text>
+<g id="llm"><rect x="35" y="755" width="350" height="110" rx="6" fill="#FFFFFF" stroke="#17253A" stroke-width="2"/>
+<text x="55" y="792" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">OpenCode Go</text>
+<text x="55" y="829" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">deepseek-v4.1-flash</text>
+</g>
+<polyline points="760,665 760,720 210,720 210,755" fill="none" stroke="#2457A6" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="210,755 204,743 216,743" fill="#2457A6"/>
+<text x="400" y="705" font-family="Times New Roman" font-size="25" font-weight="normal" fill="#56657A" text-anchor="start">Optional outbound request</text>
+<g id="cli"><rect x="860" y="755" width="270" height="110" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="880" y="792" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Typer CLI</text>
+<text x="880" y="829" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">check / batch / evaluate</text>
+</g>
+<g id="evaluation"><rect x="1170" y="755" width="295" height="110" rx="6" fill="#F5F7FA" stroke="#17253A" stroke-width="2"/>
+<text x="1190" y="792" font-family="Times New Roman" font-size="29" font-weight="bold" fill="#17253A" text-anchor="start">Evaluation suite</text>
+<text x="1190" y="829" font-family="Times New Roman" font-size="26" font-weight="normal" fill="#17253A" text-anchor="start">Methods + ablations</text>
+</g>
+<polyline points="995,755 995,690 1110,690 1110,295 1130,295" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1130,295 1118,289 1118,301" fill="#16786D"/>
+<polyline points="1320,755 1480,755 1480,290 1465,290" fill="none" stroke="#16786D" stroke-width="3" stroke-dasharray="none"/>
+<polygon points="1465,290 1477,284 1477,296" fill="#16786D"/>
+</svg>

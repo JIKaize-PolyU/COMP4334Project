@@ -4,10 +4,12 @@
 From the repository root:
 
 \begin{verbatim}
-conda env create -f environment.yml && conda activate comp4334-homoglyph
-pip install -e .
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lock.txt -e .
 bash scripts/fetch_unicode_data.sh      # pins Unicode 16.0.0
-python -m pytest tests -q               # 96 tests
+python -m pytest tests -q               # 108 tests
+node --test tests/extension/frontend.test.cjs  # 4 regression tests
 bash scripts/run_experiments.sh         # datasets + all CSV/PNG results
 python -m cli.main evaluate experiments/datasets/homoglyph_dataset.csv
 \end{verbatim}
@@ -38,7 +40,7 @@ Latin + Cyrillic       & \spTmallCyr        & \spec{tmall.com}; \cp{0441} & HIGH
 Latin + Greek          & \spCuhkGrk         & \spec{cuhk.edu.hk}; \cp{03C5} & HIGH \\
 multi-script mix       & \spHkuMixed        & \spec{hku.hk}; \cp{04BB}, \cp{03C5} & HIGH \\
 same-script look-alike & \spSonyGamma       & \spec{sony.com}; \cp{0263} LATIN SMALL LETTER GAMMA & HIGH \\
-                       & \spSalesforceLongS & \spec{salesforce.com}; \cp{017F} LONG S & MEDIUM \\
+                       & \spSalesforceLongS & \spec{salesforce.com}; \cp{017F} LONG S & HIGH \\
 unmapped cross-script  & \spNetflixTse      & \spec{netflix.com}; \cp{0446} has no confusables entry & MEDIUM \\
 multi-char sequence    & \spTrnall          & \spec{tmall.com}; \spec{rn} for \spec{m} & LOW \\
 benign                 & \spPeking, \spSamsung, \spSberbank, \spAthina & Han, Hangul, Cyrillic, Greek & LOW \\
@@ -51,7 +53,7 @@ compatibility form     & \spGmailMath       & \spec{gmail.com}; mathematical san
 punycode A-label       & \spAlibabaPuny     & decodes to \spAlibabaDecoded{} (\cp{0456}) & HIGH \\
 blocklist, literal     & \spLureLiteral     & seed rule 2 & HIGH \\
 blocklist, spaced      & \spLureSpaced      & seed rule 4 after whitespace removal & HIGH \\
-benign, mixed case     & \spCloudflareCase  & the genuine domain & MEDIUM \\
+benign, mixed case     & \spCloudflareCase  & the genuine domain & LOW \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -59,12 +59,11 @@ class UnicodeData:
     def _parse_confusables(path: Path) -> dict[int, str]:
         """Parse confusables.txt into a source-code-point -> replacement map.
 
-        Only single-code-point targets are kept (UTS #39 table classes SL and
-        SA). Multi-code-point mappings (ML/MA, e.g. ``m`` -> ``rn``) are
-        excluded: they would expand ASCII text during skeleton construction
-        and break symmetry with trusted-name skeletons. The file is ordered
-        so that the first mapping for a source character is the preferred
-        one; later duplicates are ignored.
+        Only single-code-point targets are kept. Sequence targets (e.g.
+        ``m`` -> ``rn``) are excluded to keep this prototype's skeleton
+        length-preserving. This is a project simplification, not a UTS #39
+        mapping class; consistent expansion on both sides is possible.
+        The first mapping for a source character wins.
         """
         mapping: dict[int, str] = {}
         with path.open("r", encoding="utf-8") as handle:
@@ -76,7 +75,7 @@ class UnicodeData:
                 if len(fields) < 2 or not fields[0] or not fields[1]:
                     continue
                 target_points = fields[1].split()
-                if len(target_points) != 1:  # skip ML/MA multi-char mappings
+                if len(target_points) != 1:  # skip multi-character targets
                     continue
                 source = int(fields[0], 16)
                 target = chr(int(target_points[0], 16))

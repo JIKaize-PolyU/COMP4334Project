@@ -3,131 +3,111 @@
 
 \subsection{What we learned}
 
-\paragraph{Security and usability pull in opposite directions, and the
-numbers make the trade visible.} The naive filter protects well and is
-unusable: it warns on every third legitimate name. The full pipeline cuts
-false alarms on multilingual names by a factor of about 24 (95 to 4) while
-raising recall. The mixed-case probe shows how quickly one careless rule
-undoes that: a single finding that fires on case changes produced more
-false alarms (40) than all other benign families together.
+\paragraph{A benign probe can expose an overly broad warning.}
+The naive filter flags 95 of 300 legitimate core names; the full pipeline
+flags four. An earlier revision also warned on all 40 benign mixed-case
+names because it treated any case-folding change as suspicious. Separating
+letter case from compatibility normalization removed those 40 warnings.
+The combined-set false-positive rate fell from 12.9\% to 1.2\%, while
+recall remained 93.0\%. These are paired checks on the same fixed strings,
+not estimates of an Internet-wide deployment.
 
-\paragraph{Normalization is preprocessing with side effects.} We expected
-NFKC and case folding to help every later stage. The A0/A1 comparison and
-the ablation show a more mixed picture. Decoding punycode is indispensable,
-since link targets arrive encoded. Folding compatibility letters is useful
-for comparison but hides the evidence from a character test, and folding
-before the skeleton lookup cost 84 of 320 substitution attacks their
-impersonation target. Where a transformation happens in the pipeline
-matters as much as whether it happens.
+\paragraph{Preserve evidence before transforming text.}
+Punycode decoding reveals the characters a browser encodes, while NFKC can
+hide compatibility letters from a simple character test. In the earlier
+normalized-only skeleton stage, 84 of 320 skeleton-preserving attacks lost
+their target after folding. The current L3 also tries the preserved
+pre-normalization form, recovering all 84 targets. L3 recall on the core
+set rises from 59.0\% to 80.0\%; full-pipeline recall stays 90.0\%, because
+those cases were previously MEDIUM rather than missed. Raw-form findings
+name their source and code points without reusing offsets in normalized
+text, whose length can differ.
 
-\paragraph{Layering is necessary.} Every stage owns at least one family
-that no other stage catches (Table~\ref{tab:variants}). A detector built
-on one idea, whether script mixing, skeletons, or a blocklist, would leave
-a whole class of lures open.
+\paragraph{Different stages cover different families.}
+Removing L1 loses invisible insertions and punycode A-labels; removing L2
+loses unmapped cross-script substitutions; removing L3 loses most
+same-script look-alikes; removing L4 loses the blocklist families. The
+combined pipeline reaches higher recall than any ablation. A blocklist
+hit demonstrates a configured rule working, not recognition of an unseen
+malicious address.
 
-\paragraph{Data versions change verdicts.} The Zheng string
-\spAppleCyr{} gets MEDIUM from our pinned 16.0.0 data and would get HIGH
-from 17.0.0, because one mapping for the palochka changed. Our pipeline
-also mixes versions without anyone choosing to: confusables and scripts
-come from 16.0.0 files, while NFKC and case folding come from the Unicode
-14.0.0 tables inside Python~3.11. Pinning, recording, and citing versions
-is part of the method.
+\paragraph{Local deployment still needs a browser boundary.}
+Loopback binding limits network exposure, but it does not itself prevent
+an open web page from attempting requests to a local service. The current
+service rejects untrusted browser origins, validates Host headers, and
+requires a per-process token for watchlist and rule changes. Integration
+tests exercise rejected preflights and writes, accepted extension analysis,
+and valid admin-token operations. The live admin test confirmed that these
+checks preserve normal editing.
 
-\paragraph{Explanations are part of the defense.} A HIGH card that says
-``impersonates paypal.com'' and points at two Cyrillic letters is
-actionable; a MEDIUM card with no target is much weaker. This is why the
-lost impersonation targets matter even though recall did not change.
-
-\paragraph{One core kept the system honest.} Because the extension holds no
-detection logic and the demo-site test mirrors the collector, every number
-in Section~\ref{sec:results} describes exactly what the extension shows. The
-fail-open policy kept the extension harmless during development, when the
-service was often down.
+\paragraph{UI tests expose failures beyond API correctness.}
+The live Chrome test found a review card that disappeared while waiting
+for its answer and popup counts shared between tabs. The card now stays
+open for an explicitly requested review and retains the answer; counts
+are per tab and reset when a scan is disabled, excluded or offline.
+The test also verified legitimate controls, dynamic email variants and
+backend restart recovery. These checks complement the detector metrics.
 
 \subsection{Limitations}
 
 \begin{enumerate}
-  \item \textbf{Watchlist dependence.} L3 protects only names on the
-        watchlist. A look-alike of an unlisted brand gets at most MEDIUM,
-        and only when it mixes scripts or changes under normalization.
-  \item \textbf{Multi-character look-alikes.} Sequences such as \spec{rn}
-        for \spec{m} pass every stage (0 of 40 detected). The same holds for
-        pairs absent from the confusables table, such as \spec{cl} for
-        \spec{d}.
-  \item \textbf{Case-only false alarms.} \rulename{normalization_altered}
-        fires on plain case differences, so mixed-case visible URLs and
-        usernames raise MEDIUM warnings (Section~\ref{sec:res-fp}).
-  \item \textbf{Binary script-mixing rule.} L2 treats every mixture alike
-        and flags normal Japanese (Kana with Han).
-  \item \textbf{Skeleton deviates from UTS~\#39.} The standard builds the
-        skeleton on the NFD form and first removes default-ignorable
-        characters~\citep{uts39}. We build it on the casefolded NFKC form
-        and keep invisible characters, which costs impersonation targets
-        (84 cases) and keeps invisible-insertion attacks at MEDIUM.
-  \item \textbf{Synthetic, self-referential data.} The attacks are
-        generated from the same confusables table the detector uses, and
-        the blocklist samples from the detector's own rules. The results
-        measure whether the implementation does what it was designed to
-        do; they do not estimate performance on real phishing traffic, and
-        the benign set is far smaller and cleaner than the 916,805 real
-        IDNs studied by Hu et al.~\citep{hu2021idn}.
-  \item \textbf{Local API without authentication.} The service accepts
-        requests from any origin and has no authentication. In a test with
-        FastAPI's client, a cross-origin preflight from an arbitrary site
-        was accepted and a watchlist entry could be deleted. A malicious
-        page could therefore try to weaken the watchlist or blocklist from
-        the victim's own browser, which our threat model assumes
-        impossible. \unsure{Whether current Chrome releases block such
-        requests through Private Network Access has not been tested.}
-        \todo{team: decide whether to restrict CORS and add a local token
-        for write endpoints before submission.}
+  \item \textbf{Watchlist dependence.} L3 protects listed names. An
+        unlisted look-alike can receive a structural warning without a
+        confirmed impersonation target.
+  \item \textbf{Multi-character look-alikes.} Sequences such as
+        \spec{rn} for \spec{m} remain undetected (0 of 40 in the core set).
+        The skeleton keeps single-code-point targets only.
+  \item \textbf{Binary script-mixing rule.} L2 still flags four legitimate
+        Japanese names that combine Kana and Han. The mixed-case benign
+        probe is now clean, but the broader multilingual rule is unchanged.
+  \item \textbf{Simplified skeleton construction.} The detector is inspired
+        by UTS~\#39 rather than a complete implementation. It tries the
+        preserved and casefolded NFKC forms, keeps invisible characters,
+        and omits multi-character targets. Invisible insertions therefore
+        remain MEDIUM without a confirmed watchlist target.
+  \item \textbf{Synthetic evaluation data.} Most substitutions come from
+        the same mapping table used by the detector; blocklist samples
+        come from its seed rules. The evaluation measures controlled
+        mechanism coverage, not performance on real phishing traffic.
+  \item \textbf{Local trust.} The admin token is delivered to local admin
+        HTML and changes on restart. Another process running as the user
+        can read that HTML and remains trusted. The allowlist accepts
+        Chrome-extension origins in general, not one pinned extension ID.
+        This is a local course demonstration, not a multi-user service.
   \item \textbf{Collection coverage.} The extension scans the top-level
-        document once after load (and on explicit rescan requests). Content
-        added later by scripts, content inside iframes, and text rendered
-        in images is not analyzed.
-  \item \textbf{LLM second opinion not evaluated.} We verified that the
-        review works end to end, but we did not measure its accuracy. The
-        prompt includes page text, so a malicious page could try to steer
-        the answer; the verdict is advisory and the context is truncated,
-        which limits the damage without removing the risk.
-  \item \textbf{Rendering and scale.} Visual similarity depends on fonts,
-        which we do not model. Latency and scalability were excluded from
-        scope and are not measured.
+        document on load and on rescan or settings changes. The email demo
+        requests a rescan after switching variants; arbitrary dynamic DOM
+        updates, iframe contents and text inside images remain uncovered. A scan currently sends at most 200 candidates; larger pages may leave later candidates unanalyzed.
+  \item \textbf{LLM accuracy.} A live OpenCode Go
+        \texttt{deepseek-v4.1-flash} request returned the captured DANGEROUS
+        verdict. This verifies integration, not accuracy. Page context can
+        also contain instructions aimed at the model; its answer remains
+        advisory. \todo{No labeled LLM accuracy study was performed; retain
+        this limitation unless a separate study is completed.}
+  \item \textbf{Versions and rendering.} The mapping files are Unicode
+        16.0.0, while Python~3.11 normalization uses Unicode 14.0.0.
+        Visual similarity also depends on fonts. Runtime latency and
+        scalability were excluded from the agreed scope.
 \end{enumerate}
 
 \subsection{Directions for improvement}
 
 \begin{itemize}
-  \item \textbf{Stop flagging plain case.} Report
-        \rulename{normalization_altered} only when NFKC changes more than
-        letter case. This would remove the 40 mixed-case false alarms.
-        Some same-script attacks are caught today only because folding
-        changes an uppercase look-alike (for example \spec{b^^^^0184c.com}
-        with \cp{0184}); they would then depend on the two-skeleton change
-        below. \unsure{Expected effect; not yet implemented or measured.}
-  \item \textbf{Adopt UTS~\#39 restriction levels in L2.} The ``highly
-        restrictive'' level accepts Latin with Han and Kana, or with Han and
-        Hangul, and still rejects Latin with Cyrillic or Greek; this would
-        remove the Japanese false alarms~\citep{uts39}.
-  \item \textbf{Two skeletons.} Compute the skeleton on both the raw and
-        the normalized form and accept a match on either. On the core set,
-        the skeleton of the raw string matches the base name for all 84
-        attacks that lose their target today. Following UTS~\#39 more
-        closely for the raw form (NFD, default-ignorables removed) would
-        also let invisible insertions reach HIGH.
-  \item \textbf{Multi-character mappings on the watchlist side.} Expand
-        trusted names with the multi-character mappings once, offline
-        (\spec{microsoft} $\to$ \spec{rnicrosoft}), and index the expansions.
-        The input side stays untouched, so ASCII text is not rewritten.
-  \item \textbf{Track Unicode releases.} Move to 17.0.0 and publish a
-        regression table of verdicts that change between versions.
-  \item \textbf{Harden the local service.} Restrict CORS to the extension's
-        origin and require a per-install token for write endpoints; observe
-        DOM mutations so dynamic pages are rescanned.
-  \item \textbf{Complementary visual signals.} Learned visual similarity,
-        such as Siamese networks over rendered glyphs~\citep{woodbridge2018siamese}
-        or image-based detectors~\citep{gupta2023glyphnet}, could cover
-        characters missing from the confusables table. Training models was
-        outside the agreed scope of this project. \todo{verify the author
-        list of the GlyphNet preprint.}
+  \item Adopt the UTS~\#39 restriction levels for normal combinations of
+        Latin, Han, Kana and Hangul, then measure the effect on attacks and
+        Japanese hard negatives~\citep{uts39}.
+  \item Evaluate complete multi-character skeleton mappings consistently
+        on input and watchlist names. The current mapping subset leaves
+        the \spec{rn}/\spec{m} family open.
+  \item Add mutation-based rescanning with deduplication and bounded
+        batches, and consider iframe coverage explicitly.
+  \item Pin the installed extension origin if moving beyond the unpacked
+        demo, and add stronger local authentication if the trust model
+        includes other local processes.
+  \item Compare Unicode versions using a recorded regression set rather
+        than silently replacing the pinned files.
+  \item Explore rendered-glyph similarity~\citep{woodbridge2018siamese,gupta2023glyphnet}
+        for pairs absent from the mapping table. Training a model remains
+        outside this project's scope. \todo{Verify the GlyphNet author
+        list and all bibliography metadata before submission.}
 \end{itemize}

@@ -38,6 +38,7 @@ class PipelineContext:
 
     # Filled in by stages as the pipeline progresses.
     normalized: str = ""
+    analysis_source: str = ""
     char_infos: list[CharInfo] = field(default_factory=list)
     scripts: list[str] = field(default_factory=list)
     skeleton: str | None = None
