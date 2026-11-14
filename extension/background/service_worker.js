@@ -88,8 +88,12 @@ async function llmReview(reviewRequest) {
   }
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object") return false;
+  if (message.type === "uhd:summary" && sender.tab && sender.tab.id != null) {
+    chrome.storage.local.set({ [`uhd:summary:${sender.tab.id}`]: message.summary }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
   if (message.type === "uhd:analyze") {
     analyzeTexts(message.texts || []).then(sendResponse);
     return true; // async response
@@ -103,4 +107,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   return false;
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  chrome.storage.local.remove(`uhd:summary:${tabId}`);
 });

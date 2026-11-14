@@ -44,6 +44,19 @@ class SkeletonMatchStage:
         if ctx.watchlist is None:
             return
         trusted = ctx.watchlist.match_skeleton(skeleton)
+        # A genuine name with different capitalization is still genuine.
+        if trusted == ctx.normalized:
+            return
+
+        raw_source = ctx.analysis_source or ctx.original
+        raw_match = False
+        if trusted is None and raw_source != ctx.normalized:
+            raw_skeleton = ctx.unicode_data.skeleton(raw_source)
+            trusted = ctx.watchlist.match_skeleton(raw_skeleton)
+            if trusted is not None and trusted != ctx.normalized:
+                skeleton = raw_skeleton
+                ctx.skeleton = raw_skeleton
+                raw_match = True
         if trusted is None or trusted == ctx.normalized:
             return
 
@@ -52,11 +65,16 @@ class SkeletonMatchStage:
             LayerFinding(
                 layer=LAYER,
                 rule="trusted_name_skeleton_match",
-                positions=suspicious,
+                # Raw and normalized offsets can differ. Describe raw
+                # evidence explicitly instead of marking the wrong glyph.
+                positions=[] if raw_match else suspicious,
                 evidence=(
                     f"Skeleton '{skeleton}' is identical to trusted name "
-                    f"'{trusted}', but the raw strings differ -- strong "
+                    f"'{trusted}', but the strings differ -- strong "
                     f"homoglyph spoofing evidence."
+                    + (f" Matched before normalization: {raw_source!r}; "
+                       + ", ".join(f"U+{ord(c):04X}" for c in raw_source if not c.isascii())
+                       if raw_match else "")
                 ),
             )
         )

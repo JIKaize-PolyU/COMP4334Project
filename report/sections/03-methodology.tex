@@ -57,21 +57,7 @@ entry points around one detection core.
 
 \begin{figure}[t]
 \centering
-\figslot{figures/arch-system}{8.5cm}{%
-  \textbf{Engineering architecture diagram (to be drawn).}
-  Left, \emph{Browser (Chrome MV3)}: content scripts (collector,
-  highlighter + hover card), background service worker (the only HTTP
-  client), popup, options. Middle, \emph{Local service (FastAPI,
-  127.0.0.1:8000)}: REST API \texttt{/api/v1/*}, admin pages (dashboard,
-  watchlist, rules, architecture), review service. Right,
-  \emph{unicode\_detector core}: DetectionPipeline L1--L5 and shared
-  stores. Bottom, \emph{Shared data}: Unicode 16.0.0 files, watchlist CSV,
-  blocklist JSON. Side boxes: Typer CLI and experiment runner calling the
-  same core; OpenCode Go LLM endpoint reached only through the review
-  service. Numbered arrows: (1) collect texts, (2) batch POST
-  \texttt{/analyze}, (3) verdicts back, (4) highlight + card, (5) manual
-  ``Ask LLM'', (6) admin edits watchlist/rules. Mark ``no detection logic''
-  on the browser side.}
+\includegraphics[width=\linewidth]{figures/arch-system.pdf}
 \caption{Engineering architecture: one Python detection core serves the
 browser extension (through the local service), the admin pages, the CLI,
 and the experiment suite.}
@@ -129,23 +115,7 @@ family; L5 turns the accumulated findings into one verdict.
 
 \begin{figure}[t]
 \centering
-\figslot{figures/arch-pipeline}{8cm}{%
-  \textbf{Detection pipeline diagram (to be drawn).}
-  Input string $s$ (link target / visible URL / username) flows top to
-  bottom through: \textbf{L1 Normalization} (host extraction, punycode
-  decode, casefold + NFKC; findings: punycode\_domain,
-  normalization\_altered, invisible\_character) $\rightarrow$ \textbf{L2
-  Script mixing} (Scripts.txt, Common/Inherited neutral; finding
-  mixed\_scripts + deviating positions) $\rightarrow$ \textbf{L3 Skeleton
-  match} (confusables.txt single-code-point map, fixed point; watchlist
-  skeleton index; findings confusable\_characters,
-  trusted\_name\_skeleton\_match) $\rightarrow$ \textbf{L4 Regex blocklist}
-  (normalized text + whitespace-stripped copy; finding user\_rule\_$k$)
-  $\rightarrow$ \textbf{L5 Risk aggregation} (LOW / MEDIUM / HIGH). Side
-  inputs: Unicode 16.0.0 data (L2, L3), watchlist (L3), blocklist (L4).
-  Show the running example \texttt{p\,<U+0430>\,yp\,<U+0430>\,l.com} at each
-  stage, and a dashed side branch ``manual LLM review (advisory, on
-  click)'' after L5.}
+\includegraphics[width=\linewidth]{figures/arch-pipeline.pdf}
 \caption{Detection pipeline. Each stage adds explainable findings; the
 aggregation stage maps them to a three-level verdict.}
 \label{fig:arch-pipeline}
@@ -169,7 +139,7 @@ NFKC normalization~\citep{uax15},
 so that compatibility variants such as fullwidth or mathematical letters
 collapse to their plain forms. L1 reports three findings:
 \rulename{punycode_domain} when an A-label was decoded,
-\rulename{normalization_altered} when $n$ differs from the decoded source,
+\rulename{normalization_altered} when NFKC changes the source before or after case folding (case changes alone do not warn),
 and \rulename{invisible_character} for every character in general category
 Cf, Zl, or Zp, or a space-like Zs character other than U+0020 (zero-width
 spaces, joiners, soft hyphens, byte-order marks).
@@ -191,10 +161,9 @@ passes). A skeleton index maps $\sigma(t)$ back to $t$ for every trusted
 name $t \in \mathcal{W}$. L3 fires \rulename{trusted_name_skeleton_match}
 when
 \begin{equation}
-  \exists\, t \in \mathcal{W}:\quad \sigma(n) = \sigma(t) \;\wedge\; n \neq t,
+  \exists\, t \in \mathcal{W}:\quad \bigl[\sigma(n) = \sigma(t) \;\lor\; \sigma(d) = \sigma(t)\bigr] \;\wedge\; n \neq t,
 \end{equation}
-which means the string reduces to the same fingerprint as a trusted name
-while being a different string. For \spPaypalCyr{} both Cyrillic letters map
+where $d=\mathrm{decode}(s)$ is the preserved pre-normalization form. The normalized form is tried first; the preserved form recovers mappings changed by case folding. A normalized genuine name is exempt. A raw-form match records its source and code points in the finding evidence rather than attaching raw offsets to normalized characters. For \spPaypalCyr{} both Cyrillic letters map
 to \spec{a}, the skeleton is \spPaypal, and the watchlist returns
 \spPaypal{} as the impersonation target. L3 also records which characters
 the map changed (\rulename{confusable_characters}); this finding is
@@ -225,7 +194,7 @@ by hand and not fitted to data.
 Stage & Finding & Fires when & Verdict \\
 \midrule
 L1 & \rulename{punycode_domain}       & an \spec{xn--} label was decoded & (info) \\
-L1 & \rulename{normalization_altered} & casefold/NFKC changed the string & MEDIUM \\
+L1 & \rulename{normalization_altered} & NFKC changes beyond letter case & MEDIUM \\
 L1 & \rulename{invisible_character}   & a Cf/Zl/Zp or non-ASCII space character is present & MEDIUM \\
 L2 & \rulename{mixed_scripts}         & more than one non-neutral script & MEDIUM \\
 L3 & \rulename{confusable_characters} & some character has a confusable prototype & (info) \\
@@ -239,12 +208,7 @@ L4 & \rulename{user_rule_k}           & blocklist rule $k$ matches (plain or whi
 \begin{itemize}
   \item \emph{Single-code-point mappings only.} Of the 6,355 mappings in the
         16.0.0 confusables file, 2,053 map to a sequence of characters, for
-        example \spec{m}$\,\to\,$\spec{rn}. Applying them would rewrite
-        ordinary ASCII (\spPaypal{} would acquire the skeleton
-        \spec{paypal.corn}) and break the symmetry between input and
-        watchlist skeletons. We keep the 4,302 single-code-point mappings
-        and accept a known blind spot for multi-character tricks, which the
-        evaluation quantifies.
+        example \spec{m}$\,\to\,$\spec{rn}. We omit sequence targets to keep this prototype's skeleton length-preserving. Consistent expansion on both input and watchlist would be possible; the present 4,302-entry subset leaves a known blind spot for multi-character tricks, which the evaluation quantifies.
   \item \emph{\rulename{confusable_characters} does not raise risk.} Almost
         every non-ASCII letter has some documented look-alike, so escalating
         on its presence alone would flag accented words and CJK text.

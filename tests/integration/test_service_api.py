@@ -16,7 +16,8 @@ SPOOF_PAYPAL = f"p{CYRILLIC_A}yp{CYRILLIC_A}l.com"
 @pytest.fixture()
 def client(settings):
     app = create_app(settings)
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="http://127.0.0.1:8000",
+                    headers={"X-Local-Token": app.state.local_api_token}) as test_client:
         yield test_client
 
 
@@ -44,7 +45,7 @@ def test_llm_review_success_with_mocked_client(settings, monkeypatch) -> None:
         lambda self, messages: '{"dangerous": true, "explanation": "Imitates a trusted bank."}',
     )
     configured = settings.model_copy(update={"llm_api_key": "test-key"})
-    with TestClient(create_app(configured)) as llm_client:
+    with TestClient(create_app(configured), base_url="http://127.0.0.1:8000") as llm_client:
         response = llm_client.post(
             "/api/v1/llm-review",
             json={

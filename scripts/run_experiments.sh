@@ -9,7 +9,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PYTHON_BIN="${PYTHON_BIN:-python}"
+if [ -x .venv/bin/python ]; then
+  PYTHON_BIN="${PYTHON_BIN:-.venv/bin/python}"
+else
+  PYTHON_BIN="${PYTHON_BIN:-python}"
+fi
 
 echo "[1/4] Generating datasets"
 "$PYTHON_BIN" -m experiments.datasets.generator
@@ -24,3 +28,5 @@ echo "[4/4] Building per-variant detection table"
 "$PYTHON_BIN" -m experiments.evaluation.variant_table
 
 echo "Done. Results in experiments/results/"
+"$PYTHON_BIN" scripts/update_report_tables.py
+echo "Report table rows updated from the generated CSV files."

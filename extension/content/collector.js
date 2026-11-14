@@ -86,6 +86,9 @@
       const enabled = await window.UhdSettings.isEnabled();
       if (!window.UhdHighlighter) return;
       window.UhdHighlighter.clear();
+      await chrome.runtime.sendMessage({
+        type: "uhd:summary", summary: { scanned: 0, flagged: 0, highest: "low" },
+      });
       if (!enabled) return;
 
       // Site whitelist: trusted origins (e.g. the admin backend itself)
@@ -117,6 +120,12 @@
   // Rescan on demand (popup button) or when options change.
   chrome.runtime.onMessage.addListener((message) => {
     if (message && message.type === "uhd:rescan") {
+      scanPage().catch(() => {});
+    }
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "sync" && ["enabled", "minRisk", "siteWhitelist", "serverUrl"].some((key) => key in changes)) {
       scanPage().catch(() => {});
     }
   });

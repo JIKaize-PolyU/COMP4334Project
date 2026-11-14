@@ -1,4 +1,4 @@
-"""L6 -- Risk aggregation stage.
+"""L5 -- Risk aggregation stage.
 
 Combines all prior findings into a single LOW / MEDIUM / HIGH verdict
 using a small, explainable rule set (a course-project heuristic, not a
@@ -33,7 +33,7 @@ _MEDIUM_RULES = frozenset(
 
 
 class RiskAggregationStage:
-    """Stage L6: aggregate findings into the final risk verdict."""
+    """Stage L5: aggregate findings into the final risk verdict."""
 
     name = LAYER
 

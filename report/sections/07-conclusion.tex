@@ -16,9 +16,5 @@ On the 700-string core dataset the pipeline reaches 98.9\% precision and
 filter reaches 79.0\%, 89.5\%, and 31.7\% (RQ1). The per-variant table and
 the ablation show that every stage intercepts a family no other stage
 catches, and that normalization both enables and hides evidence (RQ2).
-Legitimate multilingual names are almost never flagged; the remaining
-costs are Japanese names and, more seriously, mixed-case names, which the
-current L1 flags without exception (RQ3). The main open weaknesses are
-multi-character look-alikes, the dependence on the watchlist, and an
-unauthenticated local API. Each has a concrete fix, listed in
+Legitimate multilingual names are almost never flagged; the remaining false alarms are four Japanese names (RQ3). The 40 benign mixed-case probes now stay LOW, and the combined set reaches 99.3\% precision and 93.0\% recall. The local API now checks origins and protects store writes with a token. The main open weaknesses are multi-character look-alikes, dependence on the watchlist, and limited coverage of dynamic page content. Each has a concrete fix, listed in
 Section~\ref{sec:discussion}, that fits the same architecture.

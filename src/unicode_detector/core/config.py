@@ -1,7 +1,7 @@
 """Runtime configuration for the detector, service, and CLI.
 
 Values can be overridden with environment variables prefixed ``UD_``
-(e.g. ``UD_BERT_ENABLED=true``). Paths default to the repository ``data/``
+(e.g. ``UD_LLM_MODEL=deepseek-v4.1-flash``). Paths default to the repository ``data/``
 directory so a fresh checkout works without any configuration.
 """
 

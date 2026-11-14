@@ -1,13 +1,15 @@
 # Deployment
 
-> **Local demo only.** The service binds to `127.0.0.1` and has **no
-> authentication**. Never expose it to a network or deploy it on a shared
-> host.
+> **Local demo only.** The service binds to `127.0.0.1`. Browser origins
+> are restricted, Host headers are checked, and store writes require a
+> per-process admin token. There is no user-account login; local processes
+> remain trusted. Never expose it to a network or a shared host.
 
 ## Prerequisites
 
 - conda (Miniconda/Anaconda) or Python 3.11+ with pip
 - Google Chrome (for the extension demo)
+- Node.js (only for the four extension regression tests; no extension build step)
 
 ## 1. Environment
 
@@ -17,13 +19,21 @@ conda env create -f environment.yml
 conda activate comp4334-homoglyph
 
 # Fallback: venv + pip
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
 
 # Either way, install the core package in editable mode
 pip install -e .
 ```
+
+The tested Mac deployment uses the repository's ignored `.venv` (Python
+3.11.5). `requirements-lock.txt` pins the tested Python dependencies,
+including the optional diagram exporters. Launch and evaluation scripts
+automatically prefer `.venv/bin/python` when present. The admin token is
+new on each service start and is loaded by the admin page automatically.
+A manual API client must read it from the same-origin admin page and send
+`X-Local-Token` for watchlist/rule writes.
 
 ## 2. Unicode data
 
@@ -109,3 +119,17 @@ configured. Without a key, the button answers with a configuration hint.
 ```bash
 python -m pytest tests -q
 ```
+
+## 9. Report assets
+
+```bash
+.venv/bin/python scripts/render_report_diagrams.py
+# SVG authoring sources plus vector PDF exports in report/figures/
+.venv/bin/python scripts/update_report_tables.py
+# Also called by run_experiments.sh after successful evaluation
+cd report && latexmk
+```
+
+The ten screenshots in `report/figures/screenshots/` are real Chrome UI
+captures, not generated illustrations. LaTeX clips their margins for
+readability. Unresolved report details remain red.

@@ -12,12 +12,12 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from service.api import analyze, review, rules, watchlist
+from service.security import configure_local_security
 from unicode_detector.core.config import Settings
 from unicode_detector.pipeline.factory import create_default_pipeline
 from unicode_detector.review.service import ReviewService
@@ -43,14 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.pipeline = create_default_pipeline(settings)
     app.state.review_service = ReviewService(app.state.pipeline.settings, app.state.pipeline)
 
-    # Permissive CORS is acceptable here because the service is localhost-only;
-    # the extension's service worker calls the API from arbitrary page origins.
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    configure_local_security(app, PORT)
 
     app.include_router(analyze.router, prefix="/api/v1")
     app.include_router(watchlist.router, prefix="/api/v1")
@@ -63,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         name="admin-static",
     )
     templates = Jinja2Templates(directory=ADMIN_DIR / "templates")
+    templates.env.globals["local_api_token"] = app.state.local_api_token
 
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:

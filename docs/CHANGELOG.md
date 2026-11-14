@@ -5,6 +5,18 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Local integration and report completion
+- Remove case-only normalization warnings while preserving compatibility warnings.
+- Match the preserved pre-normalization skeleton when normalization loses a target.
+- Restrict API browser origins and Host headers; protect store writes with a per-process local admin token.
+- Keep manual review cards visible and retain their responses on reopen.
+- Isolate popup counts by tab, reset skipped/offline scans, and rescan after settings changes.
+- Add editable SVG/vector PDF diagrams, ten real Chrome screenshots, CSV-derived report tables, and a local validation record.
+- Pin tested dependencies in requirements-lock.txt and prefer the repository .venv in launcher scripts.
+- Validation: 108 Python tests and 4 JavaScript regression tests pass; live Chrome/backend/LLM flow checked.
+- Current combined-set result: precision 99.3%, recall 93.0%, F1 96.0%, FPR 1.2%; core-set headline scores are unchanged.
+
+
 ### Added
 - Manual LLM review (OpenCode Go): the extension hover card gains an
   "Ask LLM" button; the local service posts the flagged string, its
@@ -44,7 +56,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   now states that it tests the L1 output (it always did). Ablation variant
   names are now `D_no_L1`..`D_no_L4`.
 
-### Evaluation snapshot (core seed 42 + stage suite seed 43)
+### Earlier evaluation snapshot before the local-validation fixes (seeds 42/43)
 - Core dataset (700): A0 raw non-ASCII P=0.790 R=0.895 F1=0.839
   FPR=0.317; A1 equals the former A; B, C, and D are unchanged
   (D: P=0.989 R=0.900 F1=0.942 FPR=0.013).

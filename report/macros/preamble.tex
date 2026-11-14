@@ -80,6 +80,11 @@
 \newcommand{\z}{\textcolor{muted}{0}}                   % de-emphasized zero
 \newcolumntype{R}{>{\raggedleft\arraybackslash}p{0.95cm}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Primitive input is expandable at alignment boundaries (including a
+% leading \multicolumn); LaTeX's file-existence wrapper is not.
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }
+\makeatother
 
 % ---------------------------------------------------- Figure placeholder
 % \figslot{<path stem>}{<box height>}{<what the figure must show>}
