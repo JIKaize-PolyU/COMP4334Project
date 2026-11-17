@@ -241,22 +241,24 @@ page and a phishing e-mail. Figure~\ref{fig:demo-stages} shows the
 extension's hover card for one case per stage; Figure~\ref{fig:demo-context}
 shows the live LLM second opinion. Figures~\ref{fig:demo-controls} and~\ref{fig:demo-tools} show the control cases and supporting tools. Rule-based demo verdicts are asserted by the test suite and were checked with the running Chrome extension. The screenshots were captured on the local Mac on 14 November 2026. The live LLM result verifies the request/response path and is not an accuracy measurement.
 
-% Real UI captures exported as sRGB PNG; trim clips margins at inclusion.
+% Real UI captures exported as sRGB PNG, already cropped to the relevant
+% region, so they are included as-is (no trim/clip here). One capture per
+% row at 0.82\linewidth: at full width the two rows of Figures 3-4 and 6
+% exceed \textheight (Figure 4 overflows by ~1 cm), and each row is inset by
+% the same amount so all four figures stay consistent. Figures 3 and 4 need
+% two pages, so they continue with \ContinuedFloat (numbering and subfigure
+% letters are preserved).
 \begin{figure}[p]
 \centering
-\begin{subfigure}[t]{0.48\linewidth}
-  \includegraphics[width=\linewidth,trim={303bp 194bp 1458bp 1018bp},clip]{figures/screenshots/l1-invisible-card.png}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/l1-invisible-card.png}
   \caption{L1: invisible \cp{200B} in \spAdminZwsp{} \MEDIUM}
-\end{subfigure}\hfill
-\begin{subfigure}[t]{0.48\linewidth}
-  \includegraphics[width=\linewidth,trim={312bp 266bp 1212bp 781bp},clip]{figures/screenshots/l2-mixedscript-card.png}
-  \caption{L2: mixed scripts without a target \MEDIUM}
 \end{subfigure}
 
-\vspace{12pt}
-\begin{subfigure}{0.80\linewidth}
-  \includegraphics[width=\linewidth,trim={312bp 214bp 1212bp 718bp},clip]{figures/screenshots/l3-skeleton-card.png}
-  \caption{L3: \spPaypalCyr{} impersonates \spPaypal{} \HIGH}
+\vspace{10pt}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/l2-mixedscript-card.png}
+  \caption{L2: mixed scripts without a target \MEDIUM}
 \end{subfigure}
 \caption{Actual Chrome extension cards on the local attack catalog. The
 cards distinguish structural warnings from confirmed impersonation.}
@@ -264,36 +266,51 @@ cards distinguish structural warnings from confirmed impersonation.}
 \end{figure}
 
 \begin{figure}[p]
+\ContinuedFloat
 \centering
-\begin{subfigure}{0.65\linewidth}
-  \includegraphics[width=\linewidth,trim={312bp 892bp 1212bp 341bp},clip]{figures/screenshots/l4-blocklist-card.png}
-  \caption{L4: known-malicious \spAattacker{} \HIGH}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/l3-skeleton-card.png}
+  \caption{L3: \spPaypalCyr{} impersonates \spPaypal{} \HIGH}
 \end{subfigure}
-
-\vspace{10pt}
-\begin{subfigure}{0.65\linewidth}
-  \includegraphics[width=\linewidth,trim={180bp 502bp 1248bp 300bp},clip]{figures/screenshots/l1-punycode-quicktest.png}
-  \caption{The admin decodes \spPaypalPuny{} and identifies \spPaypal{} as the target.}
-\end{subfigure}
-
-\vspace{10pt}
-\begin{subfigure}{\linewidth}
-  \includegraphics[width=\linewidth,trim={280bp 32bp 283bp 1230bp},clip]{figures/screenshots/blindspot-rnicrosoft.png}
-  \caption{Known blind spot: \spRnicrosoft{} has no warning.}
-\end{subfigure}
-
-\vspace{10pt}
-\begin{subfigure}{\linewidth}
-  \includegraphics[width=\linewidth,trim={280bp 152bp 298bp 950bp},clip]{figures/screenshots/control-index.png}
-  \caption{Legitimate accented Latin and Han usernames remain unflagged.}
-\end{subfigure}
-\caption{Blocklist and punycode handling, a missed attack, and multilingual benign controls. The punycode view is cropped to the input, decoded verdict and character evidence.}
-\label{fig:demo-controls}
+\caption*{Figure~\thefigure{} (continued).}
 \end{figure}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.84\linewidth,trim={320bp 154bp 1204bp 537bp},clip]{figures/screenshots/llm-email-dangerous.png}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/l4-blocklist-card.png}
+  \caption{L4: known-malicious \spAattacker{} \HIGH}
+\end{subfigure}
+
+\vspace{10pt}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/l1-punycode-quicktest.png}
+  \caption{The admin decodes \spPaypalPuny{} and identifies \spPaypal{} as the target.}
+\end{subfigure}
+
+\caption{Blocklist and punycode handling, a missed attack, and multilingual benign controls. The punycode view isolates the input, decoded verdict and character evidence.}
+\label{fig:demo-controls}
+\end{figure}
+
+\begin{figure}[p]
+\ContinuedFloat
+\centering
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/blindspot-rnicrosoft.png}
+  \caption{Known blind spot: \spRnicrosoft{} has no warning.}
+\end{subfigure}
+
+\vspace{10pt}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/control-index.png}
+  \caption{Legitimate accented Latin and Han usernames remain unflagged.}
+\end{subfigure}
+\caption*{Figure~\thefigure{} (continued).}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/screenshots/llm-email-dangerous.png}
 \caption{Live manual review through the Chrome extension, the local backend
 and OpenCode Go (\texttt{deepseek-v4.1-flash}, 14 November 2026). The
 DANGEROUS verdict appears below the deterministic findings. This captured
@@ -303,13 +320,13 @@ response demonstrates integration and does not establish accuracy.}
 
 \begin{figure}[p]
 \centering
-\begin{subfigure}{\linewidth}
-  \includegraphics[width=\linewidth,trim={125bp 532bp 148bp 300bp},clip]{figures/screenshots/admin-dashboard.png}
+\begin{subfigure}{0.82\linewidth}
+  \includegraphics[width=\linewidth]{figures/screenshots/admin-dashboard.png}
   \caption{Local admin: Unicode version, store sizes, model identifier and stage list.}
 \end{subfigure}
 
 \vspace{14pt}
-\begin{subfigure}{0.54\linewidth}
+\begin{subfigure}{0.82\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/popup-summary.png}
   \caption{Popup: online status and the current attack page's scan summary.}
 \end{subfigure}

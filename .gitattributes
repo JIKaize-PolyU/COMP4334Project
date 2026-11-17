@@ -1,0 +1,21 @@
+# Keep binary assets byte-exact across checkouts.
+# core.autocrlf=true would otherwise rewrite LF as CRLF inside these files,
+# which corrupts PDFs (stored byte offsets) and PNGs. See report/figures/.
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ttf  binary
+*.otf  binary
+*.woff binary
+*.woff2 binary
+*.zip  binary
+
+# Text sources: normalise to LF in the repository.
+*.tex  text eol=lf
+*.bib  text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.svg  text eol=lf

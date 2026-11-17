@@ -29,18 +29,41 @@
   {\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}}
 \IfFontExistsTF{Menlo}
   {\setmonofont{Menlo}[Scale=MatchLowercase]}
-  {\IfFontExistsTF{DejaVu Sans Mono}
-    {\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}}
+  {\IfFontExistsTF{Consolas}
+    {\setmonofont{Consolas}[Scale=MatchLowercase]}
+    {\IfFontExistsTF{DejaVu Sans Mono}
+      {\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}}}
 \IfFontExistsTF{Arial Unicode MS}
   {\newfontfamily\widefont{Arial Unicode MS}[Scale=MatchLowercase]}
   {\IfFontExistsTF{Noto Sans CJK SC}
     {\newfontfamily\widefont{Noto Sans CJK SC}[Scale=MatchLowercase]}
-    {\newcommand{\widefont}{\ttfamily}}}
+    {\IfFontExistsTF{PingFang SC}
+      {\newfontfamily\widefont{PingFang SC}[Scale=MatchLowercase]}
+      {\IfFontExistsTF{Microsoft YaHei}
+        {\newfontfamily\widefont{Microsoft YaHei}[Scale=MatchLowercase]}
+        {\newcommand{\widefont}{\ttfamily}}}}}
+% No Windows font covers Han, kana, hangul and fullwidth forms at once:
+% Microsoft YaHei has everything but hangul syllables, so those fall back.
+% \widehangul is only consulted when \widefont lacks the glyph, so one
+% per-platform choice is enough; empty when neither font is installed.
+\IfFontExistsTF{Malgun Gothic}
+  {\newfontfamily\widehangul{Malgun Gothic}[Scale=MatchLowercase]}
+  {\IfFontExistsTF{Apple SD Gothic Neo}
+    {\newfontfamily\widehangul{Apple SD Gothic Neo}[Scale=MatchLowercase]}
+    {\newcommand{\widehangul}{}}}
+% XeTeX resolves fonts in the TeX tree by file name only on Windows, so the
+% TeX-bundled copy of STIX Two Math is tried by file name as well.
 \IfFontExistsTF{STIX Two Math}
   {\setmathfont{STIX Two Math}
    \newfontfamily\mathalnumfont{STIX Two Math}[Scale=MatchLowercase]}
-  {\setmathfont{Latin Modern Math}
-   \newfontfamily\mathalnumfont{Latin Modern Math}[Scale=MatchLowercase]}
+  {\IfFontExistsTF{STIXTwoMath-Regular.otf}
+    {\setmathfont{STIXTwoMath-Regular.otf}
+     \newfontfamily\mathalnumfont{STIXTwoMath-Regular.otf}[Scale=MatchLowercase]}
+    {\IfFontExistsTF{Cambria Math}
+      {\setmathfont{Cambria Math}
+       \newfontfamily\mathalnumfont{Cambria Math}[Scale=MatchLowercase]}
+      {\setmathfont{latinmodern-math.otf}
+       \newfontfamily\mathalnumfont{latinmodern-math.otf}[Scale=MatchLowercase]}}}
 
 % --------------------------------------------------------------- Colors
 % Risk colors follow the extension's highlight classes.
@@ -59,7 +82,23 @@
 
 % ------------------------------------------------------------ Specimens
 \newcommand{\spec}[1]{\mbox{\texttt{#1}}}             % spoofed/benign string
-\newcommand{\widespec}[1]{{\widefont #1}}               % Han/Kana/Hangul/fullwidth
+% \widespec draws Han, kana, hangul and fullwidth forms one character at a
+% time, switching to \widehangul for glyphs the wide family lacks.
+\ExplSyntaxOn
+\cs_new_protected:Npn \wide_spec_char:n #1
+  {
+    \group_begin:
+      \widefont
+      \ifnum \XeTeXcharglyph `#1 > 0
+        \use:n {#1}
+      \else
+        \widehangul \use:n {#1}
+      \fi
+    \group_end:
+  }
+\cs_new_protected:Npn \widespec #1
+  { \tl_map_inline:nn {#1} { \wide_spec_char:n {##1} } }
+\ExplSyntaxOff
 \newcommand{\mathspec}[1]{{\mathalnumfont #1}}          % math alphanumerics
 \newcommand{\cp}[1]{\mbox{\texttt{U+#1}}}               % code point label
 % Rule ids and paths may break after "_", "/", ".", or "-".
