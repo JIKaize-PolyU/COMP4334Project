@@ -1,113 +1,49 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{What we learned}
+\subsection{What changed during testing}
 
-\paragraph{A benign probe can expose an overly broad warning.}
-The naive filter flags 95 of 300 legitimate core names; the full pipeline
-flags four. An earlier revision also warned on all 40 benign mixed-case
-names because it treated any case-folding change as suspicious. Separating
-letter case from compatibility normalization removed those 40 warnings.
-The combined-set false-positive rate fell from 12.9\% to 1.2\%, while
-recall remained 93.0\%. These are paired checks on the same fixed strings,
-not estimates of an Internet-wide deployment.
+An earlier version of L1 warned whenever case folding changed a string.
+All 40 mixed-case benign probes triggered that check. Separating
+case folding from the compatibility check cleared those warnings and
+reduced the combined false-positive rate from 12.9\% to 1.2\%. Recall
+on the same evaluation strings stayed at 93.0\%.
 
-\paragraph{Preserve evidence before transforming text.}
-Punycode decoding reveals the characters a browser encodes, while NFKC can
-hide compatibility letters from a simple character test. In the earlier
-normalized-only skeleton stage, 84 of 320 skeleton-preserving attacks lost
-their target after folding. The current L3 also tries the preserved
-pre-normalization form, recovering all 84 targets. L3 recall on the core
-set rises from 59.0\% to 80.0\%; full-pipeline recall stays 90.0\%, because
-those cases were previously MEDIUM rather than missed. Raw-form findings
-name their source and code points without reusing offsets in normalized
-text, whose length can differ.
-
-\paragraph{Different stages cover different families.}
-Removing L1 loses invisible insertions and punycode A-labels; removing L2
-loses unmapped cross-script substitutions; removing L3 loses most
-same-script look-alikes; removing L4 loses the blocklist families. The
-combined pipeline reaches higher recall than any ablation. A blocklist
-hit demonstrates a configured rule working, not recognition of an unseen
-malicious address.
-
-\paragraph{Local deployment still needs a browser boundary.}
-Loopback binding limits network exposure, but it does not itself prevent
-an open web page from attempting requests to a local service. The current
-service rejects untrusted browser origins, validates Host headers, and
-requires a per-process token for watchlist and rule changes. Integration
-tests exercise rejected preflights and writes, accepted extension analysis,
-and valid admin-token operations. The live admin test confirmed that these
-checks preserve normal editing.
-
-\paragraph{UI tests expose failures beyond API correctness.}
-The live Chrome test found a review card that disappeared while waiting
-for its answer and popup counts shared between tabs. The card now stays
-open for an explicitly requested review and retains the answer; counts
-are per tab and reset when a scan is disabled, excluded or offline.
-The test also verified legitimate controls, dynamic email variants and
-backend restart recovery. These checks complement the detector metrics.
+The browser demo also exposed two interface issues. Popup counts were
+shared between tabs, and a hover card could disappear while waiting for a
+manual review. Scan counts are now stored per tab. An explicitly requested
+review keeps its card open, and the completed answer is retained when the
+user reopens the card for the same result.
 
 \subsection{Limitations}
 
 \begin{enumerate}
-  \item \textbf{Watchlist dependence.} L3 protects listed names. An
-        unlisted look-alike can receive a structural warning without a
-        confirmed impersonation target.
-  \item \textbf{Multi-character look-alikes.} Sequences such as
-        \spec{rn} for \spec{m} remain undetected (0 of 40 in the core set).
-        The skeleton keeps single-code-point targets only.
-  \item \textbf{Binary script-mixing rule.} L2 still flags four legitimate
-        Japanese names that combine Kana and Han. The mixed-case benign
-        probe is now clean, but the broader multilingual rule is unchanged.
-  \item \textbf{Simplified skeleton construction.} The detector is inspired
-        by UTS~\#39 rather than a complete implementation. It tries the
-        preserved and casefolded NFKC forms, keeps invisible characters,
-        and omits multi-character targets. Invisible insertions therefore
-        remain MEDIUM without a confirmed watchlist target.
-  \item \textbf{Synthetic evaluation data.} Most substitutions come from
-        the same mapping table used by the detector; blocklist samples
-        come from its seed rules. The evaluation measures controlled
-        mechanism coverage, not performance on real phishing traffic.
-  \item \textbf{Local trust.} The admin token is delivered to local admin
-        HTML and changes on restart. Another process running as the user
-        can read that HTML and remains trusted. The allowlist accepts
-        Chrome-extension origins in general, not one pinned extension ID.
-        This is a local course demonstration, not a multi-user service.
-  \item \textbf{Collection coverage.} The extension scans the top-level
-        document on load and on rescan or settings changes. The email demo
-        requests a rescan after switching variants; arbitrary dynamic DOM
-        updates, iframe contents and text inside images remain uncovered. A scan currently sends at most 200 candidates; larger pages may leave later candidates unanalyzed.
-  \item \textbf{LLM accuracy.} A live OpenCode Go
-        \texttt{deepseek-v4.1-flash} request returned the captured DANGEROUS
-        verdict. This verifies integration, not accuracy. Page context can
-        also contain instructions aimed at the model; its answer remains
-        advisory. \todo{No labeled LLM accuracy study was performed; retain
-        this limitation unless a separate study is completed.}
-  \item \textbf{Versions and rendering.} The mapping files are Unicode
-        16.0.0, while Python~3.11 normalization uses Unicode 14.0.0.
-        Visual similarity also depends on fonts. Runtime latency and
-        scalability were excluded from the agreed scope.
+  \item \textbf{Character and script coverage.} L3 missed all 40
+        multi-character look-alikes in the core set and can attribute
+        impersonation only to names on the watchlist. L2 also flagged four
+        ordinary Japanese names that combine Kana and Han.
+  \item \textbf{Controlled evaluation.} The datasets draw substitutions
+        from Unicode tables and blocklist examples from configured rules.
+        The measured scores describe coverage of these inputs. Real-world
+        false-positive rates and the accuracy of manual LLM review remain
+        open questions.
+  \item \textbf{Page coverage.} The extension scans the top-level
+        document and sends the first 200 candidates per scan. New content
+        requires a rescan, and the collector skips text inside iframes
+        and images.
 \end{enumerate}
 
 \subsection{Directions for improvement}
 
-\begin{itemize}
-  \item Adopt the UTS~\#39 restriction levels for normal combinations of
-        Latin, Han, Kana and Hangul, then measure the effect on attacks and
-        Japanese hard negatives~\citep{uts39}.
-  \item Evaluate complete multi-character skeleton mappings consistently
-        on input and watchlist names. The current mapping subset leaves
-        the \spec{rn}/\spec{m} family open.
-  \item Add mutation-based rescanning with deduplication and bounded
-        batches, and consider iframe coverage explicitly.
-  \item Pin the installed extension origin if moving beyond the unpacked
-        demo, and add stronger local authentication if the trust model
-        includes other local processes.
-  \item Compare Unicode versions using a recorded regression set rather
-        than silently replacing the pinned files.
-  \item Explore rendered-glyph similarity~\citep{woodbridge2018siamese,gupta2023glyphnet}
-        for pairs absent from the mapping table. Training a model remains
-        outside this project's scope. \todo{Verify the GlyphNet author
-        list and all bibliography metadata before submission.}
-\end{itemize}
+\begin{enumerate}
+  \item Add multi-character skeleton mappings to both the matcher and
+        the watchlist index. Track character spans so a hover card can
+        mark a matched sequence, and test collision rates on benign ASCII
+        names.
+  \item Test UTS~\#39 restriction levels on common script combinations,
+        using the Japanese controls and cross-script attacks to measure
+        changes in both false alarms and recall~\citep{uts39}.
+  \item Rescan changed DOM elements in bounded, deduplicated batches
+        and extend collection to permitted frames. Measure coverage on
+        pages that load content after the initial scan.
+\end{enumerate}

@@ -1,15 +1,6 @@
 \section{Methodology}
 \label{sec:method}
 
-This section first fixes the threat model, then describes the method from
-two angles. Section~\ref{sec:method-system} presents the engineering
-architecture: which components exist, where they run, and how data flows
-between the browser, the local service, and the detection core.
-Section~\ref{sec:method-pipeline} presents the detection algorithm itself as
-a pipeline of stages. Section~\ref{sec:method-eval} defines how we evaluate
-it.
-
-% ----------------------------------------------------------------------
 \subsection{Threat model and scope}
 \label{sec:threat}
 
@@ -22,167 +13,100 @@ it.
 \toprule
 Element & Assumption \\
 \midrule
-Attacker & Can register a domain or create an account with any Unicode
-  string, and can place links, URLs, and usernames on pages, in e-mails, or
-  in chats the victim reads. Cannot modify the victim's browser, the
-  extension, the local service, the watchlist, or the blocklist. \\
-Victim & A user reading a page in Chrome who judges identity by eye and
-  may follow a link or trust a username that looks familiar. \\
-Protected asset & The user's trust in the identifiers of names on the
-  watchlist (brands, institutions, staff handles). \\
+Attacker & Can place deceptive links, URLs, or account handles on pages a
+  user visits. Domain and account registration are subject to the relevant
+  registrar or platform rules. The browser, extension, local service, and
+  its configuration are trusted. \\
+User & Reads identifiers in Chrome and may follow a link or trust a handle
+  that resembles a familiar name. \\
+Protected asset & Trust in the identity of watchlisted brands,
+  institutions, and handles. \\
 Detector input & The strings the extension collects from the rendered page
   (link targets, visible URL text, usernames), the pinned Unicode data
   files, the watchlist, and the blocklist. \\
-Security goal & Flag strings that visually impersonate a watchlist name or
-  match a known-bad address, show the evidence, and leave legitimate
-  multilingual identifiers unflagged. \\
-Out of scope & Page content and intent, TLS certificates, text inside
-  images, look-alike names that differ by more than character substitution
-  (typosquatting, combosquatting) unless the blocklist names them, attacks
-  on the extension or the service themselves, and any live website. \\
+Security goal & Flag likely visual impersonation or a match to a configured
+  blocklist rule and give the user evidence for the warning. \\
+Out of scope & Page intent, TLS validation, image text, attacks on the
+  local host, and live-site testing. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Visual similarity depends on the font and the rendering environment, so the
-detector reports a risk level with reasons. It makes no claim that two
-strings are identical on every screen~\citep{uts39}.
+Visual similarity depends on fonts and display settings. The verdict
+summarizes Unicode and rule evidence~\citep{uts39}.
 
-% ----------------------------------------------------------------------
-\subsection{System architecture (engineering view)}
+\subsection[Architecture and detection pipeline]{System architecture and detection pipeline}
 \label{sec:method-system}
 
-Figure~\ref{fig:arch-system} shows the deployed system. It has three
-entry points around one detection core.
+Figure~\ref{fig:arch-system} shows how the browser, local service, and CLI
+use one Python detection core. Chrome Manifest~V3 content scripts collect
+candidates and render results~\citep{chromemv3}. The extension's service
+worker sends each batch to the FastAPI service, whose default address is
+\spec{127.0.0.1:8000}~\citep{fastapi}. The same service hosts the admin pages
+for the trusted-name watchlist and regex blocklist. The CLI and evaluation
+suite import the core directly. If the service is unreachable, the
+extension leaves the page unhighlighted.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/arch-system.pdf}
-\caption{Engineering architecture: one Python detection core serves the
-browser extension (through the local service), the admin pages, the CLI,
-and the experiment suite.}
+\caption{The browser extension, local service, and Python detection core.}
 \label{fig:arch-system}
 \end{figure}
 
-\begin{itemize}
-  \item \textbf{Browser extension (Chrome Manifest V3)}~\citep{chromemv3}.
-        Content scripts collect candidate strings from the rendered page and
-        draw highlights. A background service worker is the only component
-        that talks to the network; it batches the page's strings into one
-        request to the local service.
-  \item \textbf{Local service (FastAPI)}~\citep{fastapi}. A REST API wraps
-        the detection core; server-rendered admin pages let the user
-        maintain the two data inputs, the \emph{watchlist} of trusted names
-        (the names worth protecting) and the \emph{blocklist} of known-bad
-        addresses. The service also hosts the manual LLM review.
-  \item \textbf{Detection core} (\filepath{src/unicode_detector/}). The
-        pipeline stages and the shared stores for Unicode data, the
-        watchlist, and the blocklist. The CLI and the experiment suite
-        import it directly.
-\end{itemize}
-
-Five design principles follow from the threat model.
-
-\begin{description}
-  \item[One detection core.] All detection logic exists once, in Python.
-        The extension renders verdicts and never decides anything itself.
-        Two implementations of the skeleton algorithm in two languages would
-        drift apart, and the numbers we report would stop describing what
-        the user sees.
-  \item[Local only.] The service binds to \spec{127.0.0.1}. Page strings
-        are analyzed on the user's machine; the only outbound request is
-        the optional LLM review, and it fires only when the user clicks.
-  \item[Fail open.] If the service is down or slow (3-second timeout),
-        pages are left untouched and the popup reports ``service offline''.
-        A detector that breaks pages would be uninstalled.
-  \item[Explainable output.] Every verdict carries structured findings:
-        which stage fired, which rule, at which character positions, with
-        a human-readable reason. The hover card, the admin page, and the CLI
-        all render the same findings.
-  \item[Advisory LLM.] The LLM second opinion may interpret page context,
-        but its answer never changes the rule-based verdict, so the
-        measured behavior of the detector stays deterministic.
-\end{description}
-
-% ----------------------------------------------------------------------
-\subsection{Detection pipeline (algorithm view)}
+\paragraph{Five-stage pipeline}
 \label{sec:method-pipeline}
-
-The detector is an ordered pipeline (Figure~\ref{fig:arch-pipeline}). Each
-stage reads a shared context, may append \emph{findings}, and may enrich
-the context for later stages. Stages L1--L4 each target a different attack
-family; L5 turns the accumulated findings into one verdict.
+The five stages share a context containing the input, its normalized
+form, and the findings collected so far. L5 turns those findings into a
+verdict (Figure~\ref{fig:arch-pipeline} and Table~\ref{tab:findings}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/arch-pipeline.pdf}
-\caption{Detection pipeline. Each stage adds explainable findings; the
-aggregation stage maps them to a three-level verdict.}
+\caption{Detection pipeline. L1--L4 collect findings and L5 assigns the verdict.}
 \label{fig:arch-pipeline}
 \end{figure}
 
-We write $s$ for the input string, $n$ for its normalized form, and
-$\mathcal{W}$ for the watchlist. Table~\ref{tab:findings} lists every
-finding and the verdict it implies.
-
-\paragraph{L1 -- Normalization: make fair comparisons possible.}
-The same visible text can be encoded in several ways, and the browser
-stores Unicode hostnames in ASCII-compatible form: Chrome turns
-\spPaypalCyr{} into \spPaypalPuny{} before a content script can read the
-link target~\citep{rfc3492,rfc5890}. L1 therefore extracts the host of a
-URL-like input and decodes every \spec{xn--} label back to the Unicode form
-the victim saw~\citep{rfc3490}. It then applies Unicode case folding and
-NFKC normalization~\citep{uax15},
+\paragraph{L1 Normalization}
+L1 extracts the hostname from domain-like inputs and decodes
+\spec{xn--} labels with Python's IDNA codec~\citep{rfc3492,rfc5890,rfc3490}.
+Let $d$ denote the resulting hostname or, for other inputs, the original
+string. The stage calculates
 \begin{equation}
-  n = \mathrm{NFKC}\bigl(\mathrm{casefold}(\mathrm{decode}(s))\bigr),
+  n = \mathrm{NFKC}\bigl(\mathrm{casefold}(d)\bigr).
 \end{equation}
-so that compatibility variants such as fullwidth or mathematical letters
-collapse to their plain forms. L1 reports three findings:
-\rulename{punycode_domain} when an A-label was decoded,
-\rulename{normalization_altered} when NFKC changes the source before or after case folding (case changes alone do not warn),
-and \rulename{invisible_character} for every character in general category
-Cf, Zl, or Zp, or a space-like Zs character other than U+0020 (zero-width
-spaces, joiners, soft hyphens, byte-order marks).
+The compatibility check compares NFKC before and after case folding to
+separate compatibility changes from ordinary capitalization~\citep{uax15}.
+L1 also records invisible and space-like characters in $n$.
 
-\paragraph{L2 -- Script mixing: one name should come from one alphabet.}
-Every character belongs to a script in \filepath{Scripts.txt}~\citep{uax24,scripts16}.
-Digits and punctuation have the neutral values Common or Inherited and do
-not count. With $S(n)$ the set of non-neutral scripts in $n$, L2 fires
-\rulename{mixed_scripts} when $|S(n)| > 1$. It marks the characters whose
-script differs from the dominant script (the most frequent one), so in
-\spPaypalCyr{} exactly positions 1 and 4 are highlighted.
+\paragraph{L2 Script mixing}
+L2 gets the script of each character from \filepath{Scripts.txt} and
+excludes Common, Inherited, and Unknown from the script
+count~\citep{uax24,scripts16}. When two or more scripts remain, it reports
+a warning and marks characters outside the most frequent script.
 
-\paragraph{L3 -- Skeleton match: compare visual fingerprints.}
-The confusables table of UTS~\#39 maps each character to a prototype it
-can be mistaken for~\citep{confusables16}. We keep the single-code-point
-mappings as a function $\mu$ and define the skeleton $\sigma(n)$ as the
-fixed point of replacing every character $c$ with $\mu(c)$ (at most four
-passes). A skeleton index maps $\sigma(t)$ back to $t$ for every trusted
-name $t \in \mathcal{W}$. L3 fires \rulename{trusted_name_skeleton_match}
-when
-\begin{equation}
-  \exists\, t \in \mathcal{W}:\quad \bigl[\sigma(n) = \sigma(t) \;\lor\; \sigma(d) = \sigma(t)\bigr] \;\wedge\; n \neq t,
-\end{equation}
-where $d=\mathrm{decode}(s)$ is the preserved pre-normalization form. The normalized form is tried first; the preserved form recovers mappings changed by case folding. A normalized genuine name is exempt. A raw-form match records its source and code points in the finding evidence rather than attaching raw offsets to normalized characters. For \spPaypalCyr{} both Cyrillic letters map
-to \spec{a}, the skeleton is \spPaypal, and the watchlist returns
-\spPaypal{} as the impersonation target. L3 also records which characters
-the map changed (\rulename{confusable_characters}); this finding is
-informational, as explained below.
+\paragraph{L3 Skeleton matching}
+A skeleton replaces confusable characters with their mapped prototypes.
+Our implementation keeps single-code-point targets and applies the
+mappings for up to four passes~\citep{confusables16}. L3 looks up the
+skeleton of $n$ in the watchlist index. If the lookup finds a different
+trusted name, L3 reports a match. If the lookup finds no entry and $d$
+differs from $n$, L3 tries the skeleton of $d$. This fallback recovers
+matches such as \spIliveGrk{} that case folding would lose. The fallback
+reports the source and its code points as evidence because character
+offsets may change during normalization. Individual confusable characters
+are recorded as informational findings.
 
-\paragraph{L4 -- Regex blocklist: known-bad addresses.}
-Some lures contain no look-alike characters. A chat message may tell
-victims to visit \spFreeGift{}, or post \spAattackerSpaced{} with spaces to
-dodge naive filters. The user registers regex rules for such addresses. L4
-matches every enabled rule twice, on $n$ and on $n$ with all whitespace
-removed, and maps positions from the stripped copy back to the original
-offsets so the highlight still lands on the right characters.
+\paragraph{L4 Regex blocklist}
+L4 applies enabled rules to $n$ and, when whitespace is present, to a
+copy with whitespace removed. It maps match positions from the compact
+copy back to positions in $n$.
 
-\paragraph{L5 -- Risk aggregation: how sure are we?}
-The verdict is the most severe level implied by any finding
-(Table~\ref{tab:findings}). A confirmed impersonation target or a blocklist
-hit is HIGH. Suspicious structure without a known target is MEDIUM.
-Everything else is LOW. This is a course-project heuristic; it was designed
-by hand and not fitted to data.
+\paragraph{L5 Risk aggregation}
+The most severe finding determines the verdict. A watchlist skeleton match
+or regex hit yields HIGH. Compatibility changes, invisible characters, or
+mixed scripts yield MEDIUM in the absence of a HIGH finding. The remaining
+strings are LOW.
 
 \begin{table}[t]
 \centering
@@ -204,66 +128,31 @@ L4 & \rulename{user_rule_k}           & blocklist rule $k$ matches (plain or whi
 \end{tabularx}
 \end{table}
 
-\paragraph{Design decisions.}
-\begin{itemize}
-  \item \emph{Single-code-point mappings only.} Of the 6,355 mappings in the
-        16.0.0 confusables file, 2,053 map to a sequence of characters, for
-        example \spec{m}$\,\to\,$\spec{rn}. We omit sequence targets to keep this prototype's skeleton length-preserving. Consistent expansion on both input and watchlist would be possible; the present 4,302-entry subset leaves a known blind spot for multi-character tricks, which the evaluation quantifies.
-  \item \emph{\rulename{confusable_characters} does not raise risk.} Almost
-        every non-ASCII letter has some documented look-alike, so escalating
-        on its presence alone would flag accented words and CJK text.
-        Escalation needs corroborating structure (L1, L2) or a watchlist
-        match (L3).
-  \item \emph{L1 runs before L3.} Decoding and folding first lets the
-        skeleton stage see what the victim saw, including punycode link
-        targets. Section~\ref{sec:res-variants} measures a side effect of
-        this ordering.
-\end{itemize}
-
-\paragraph{Manual LLM second opinion.}
-Outside the automatic pipeline, the user can press ``Ask LLM'' on a hover
-card. The service re-runs the pipeline on that string, sends the string,
-its findings, and the page context (URL, title, role of the string,
-surrounding text) to an LLM, and shows a binary dangerous/safe answer with
-at most three lines of explanation. The answer is advisory and does not
-enter the measurements in Section~\ref{sec:results}.
-
-% ----------------------------------------------------------------------
-\subsection{Evaluation methodology}
+\subsection{Evaluation setup}
 \label{sec:method-eval}
+\label{sec:res-setup}
 
-\paragraph{Datasets.} Both datasets are generated by
-\filepath{experiments/datasets/generator.py} from the watchlist, the pinned
-Unicode data, and the seed blocklist, with fixed seeds; hand edits are not
-allowed. Table~\ref{tab:datasets} summarizes them and
-Appendix~\ref{app:examples} gives one example per family.
-\begin{itemize}
-  \item The \textbf{core dataset} (seed 42, 700 strings) fulfills objective
-        O3. Its 400 attacks replace 1--3 characters of a trusted name.
-        Label hygiene keeps a substitution attack only if its skeleton
-        still equals the base name. Two families break that rule on
-        purpose: multi-character sequences (\spec{rn} for \spec{m}) and
-        cross-script letters with no confusables entry. The 300 benign
-        strings are hard negatives: Han, Japanese, Hangul, Cyrillic-only,
-        Greek-only, and accented Latin names, plus ASCII names with hyphens
-        and digits. Any benign candidate whose skeleton collides with a
-        trusted name is dropped.
-  \item The \textbf{stage-coverage suite} (seed 43, 210 strings) adds the
-        attack families that exercise L1 and L4, which the core dataset
-        never touches: invisible-character insertion, compatibility forms,
-        punycode A-labels (bare or inside a URL, as link targets arrive),
-        and blocklist lures in literal and spaced-out form. It also adds 40
-        benign mixed-case names (\spCloudflareCase{}, handles such as
-        \spec{ZephyrWillow}) to measure what L1 costs. The suite uses a
-        separate random stream, and a unit test checks that the core
-        dataset still regenerates unchanged.
-\end{itemize}
+The dataset generator uses the 121-entry watchlist, four seed blocklist
+rules, and pinned Unicode 16.0.0 data. The two sets total 910 strings
+(Table~\ref{tab:datasets}). Appendix~\ref{app:examples} gives examples.
+
+\begin{enumerate}
+  \item \textbf{Core dataset (700 strings, seed 42).} There are 400 attacks
+        and 300 benign strings. Most attacks substitute one to three
+        characters while preserving the base name's skeleton. The set also
+        includes 40 unmapped cross-script cases and 40 multi-character
+        look-alikes. Benign examples include accented Latin, Han, Japanese,
+        Hangul, Cyrillic, Greek, and ASCII names.
+  \item \textbf{Stage-coverage suite (210 strings, seed 43).} There are 170
+        attacks covering invisible insertions, compatibility forms,
+        punycode labels, and blocklist lures, plus 40 legitimate mixed-case
+        strings.
+\end{enumerate}
 
 \begin{table}[t]
 \centering
 \small
-\caption{Evaluation data. ``Designed stage'' is the stage meant to
-intercept the family.}
+\caption{Evaluation datasets and the checks each family exercises.}
 \label{tab:datasets}
 \begin{tabularx}{\linewidth}{@{}l l r Y@{}}
 \toprule
@@ -289,8 +178,9 @@ Suite  & \rulename{invisible_insertion}   &  40 & One zero-width or format chara
 \end{tabularx}
 \end{table}
 
-\paragraph{Methods compared.} All methods are derived from the same
-pipeline run on each string, so they see identical inputs.
+\paragraph{Methods compared}
+We apply five configurations to the same inputs.
+
 \begin{description}
   \item[A0 raw non-ASCII] flags a string that contains any code point above
         U+007F, exactly as received. This is the naive filter from the
@@ -304,21 +194,14 @@ pipeline run on each string, so they see identical inputs.
   \item[D combined] is the full pipeline.
 \end{description}
 
-\paragraph{Metrics.} A string counts as \emph{flagged} when its verdict is
-MEDIUM or HIGH, the default display threshold of the extension. We report
-precision, recall, F1, and false-positive rate (FPR) over each set, and the
-\emph{detection rate} (share flagged) per attack family. On benign families
-the same share is the family's FPR.
+\paragraph{Metrics}
+We count MEDIUM and HIGH as flagged, matching the extension's default
+threshold. We report precision, recall, F1, and false-positive rate (FPR).
+Per-family scores are the proportion flagged. For benign families this
+proportion is the FPR.
 
-\paragraph{Ablation.} Each variant removes one stage from D. Removing L2,
-L3, or L4 drops the stage. Removing L1 replaces it with a passthrough
-control that hands the raw input to the later stages; the control only
-fills in per-character metadata, so it adds no detection capability.
-Without L1 there is no host extraction, punycode decoding, folding, or
-invisible-character finding.
-
-\paragraph{Controls.} The pipeline is deterministic, so one run per
-configuration is exact and there is no run-to-run variance to report. All
-numbers come from \filepath{scripts/run_experiments.sh} on the same pinned
-data (Section~\ref{sec:res-setup}). In line with the agreed scope we do not
-tune thresholds and do not measure latency.
+\paragraph{Ablation}
+We remove each detection stage (L1--L4) in turn and retain L5 to assign the
+verdict. The L1 control passes the original input and its character
+metadata to the later stages. Each configuration gives deterministic
+results on the fixed inputs.

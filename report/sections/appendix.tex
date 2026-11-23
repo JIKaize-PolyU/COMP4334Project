@@ -1,3 +1,22 @@
+\section{Work distribution}
+\label{app:team}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Member & Main contributions \\
+\midrule
+JI Kaize      & Architecture Design, Pipeline Algorithmn Design and Implementation\\
+ZHONG Yuanyi  & Backend Implementation\\
+FANG Xinran   & Chrome Extension Development, Overall Testing and Evaluation\\
+WU Shihui     & Test case design and demo website implementation, Overall testing and evaluation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Reproducing the results}
 \label{app:repro}
 
@@ -16,13 +35,13 @@ python -m cli.main evaluate experiments/datasets/homoglyph_dataset.csv
 
 The script writes \filepath{method_comparison.csv},
 \filepath{attack_strength.csv}, \filepath{ablation.csv}, and
-\filepath{variant_detection.csv} to \filepath{experiments/results/}; every
-number in Section~\ref{sec:results} is taken from these files. The demo
+\filepath{variant_detection.csv} to \filepath{experiments/results/}. These CSV files provide the method,
+ablation, strength, and variant scores in Section~\ref{sec:results}. The demo
 runs with \texttt{bash scripts/run\_service.sh}, a static server for
 \filepath{examples/demo_site/}, and the unpacked extension
 (\filepath{docs/DEPLOYMENT.md}).
 
-\section{Example per variant family}
+\section{Examples by variant family}
 \label{app:examples}
 
 \begin{table}[H]
@@ -57,27 +76,3 @@ benign, mixed case     & \spCloudflareCase  & the genuine domain & LOW \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\section{Team contributions}
-\label{app:team}
-
-\todo{fill in each member's contribution and confirm that every member
-presented in Week 13.}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\linewidth}{@{}l Y@{}}
-\toprule
-Member & Main contributions \\
-\midrule
-JI Kaize      & \todo{} \\
-ZHONG Yuanyi  & \todo{} \\
-FANG Xinran   & \todo{} \\
-WU Shihui     & \todo{} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\todo{check whether the course requires a statement on the use of
-generative AI tools, and add it here if so.}

@@ -1,42 +1,19 @@
-\section{Results}
+\section{Results and demonstration}
 \label{sec:results}
 
 % ----------------------------------------------------------------------
-\subsection{Experimental setup}
-\label{sec:res-setup}
-
-All measurements come from one execution of
-\filepath{scripts/run_experiments.sh}, which regenerates both datasets and
-writes every table below as CSV under \filepath{experiments/results/}.
-The configuration is:
-
-\begin{itemize}
-  \item Unicode security data \textbf{16.0.0}: \filepath{confusables.txt}
-        dated 2024-08-14 and \filepath{Scripts.txt} dated 2024-04-30, as
-        recorded in \filepath{data/unicode/VERSION}. NFKC, case folding, and
-        general categories come from Python~3.11.5's \texttt{unicodedata},
-        which implements Unicode 14.0.0.
-  \item Watchlist of 121 trusted names; blocklist of 4 seed rules.
-  \item Core dataset: 700 strings (seed 42). Stage-coverage suite: 210
-        strings (seed 43). Combined: 910 strings.
-  \item Evaluation run: 14 November 2026, on the tested working tree based
-        on commit \texttt{37b34d3}, with the case-warning, two-form skeleton
-        and local-API fixes described here. \todo{Commit the final reviewed
-        changes and insert the exact evaluated revision before submission.}
-\end{itemize}
-
-% ----------------------------------------------------------------------
-\subsection{RQ1: method comparison on the core dataset}
+\subsection{Method comparison}
 \label{sec:res-methods}
 
 Table~\ref{tab:methods} compares the five methods on the 700-string core
-dataset promised in the proposal.
+dataset. Appendix~\ref{app:repro} gives the commands to reproduce the
+scores.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Method comparison on the core dataset (400 attacks, 300 benign).
-Flagged = MEDIUM or HIGH. Source: \filepath{method_comparison.csv}.}
+Precision, recall, F1, and FPR are percentages. Source: \filepath{method_comparison.csv}.}
 \label{tab:methods}
 \begin{tabular}{@{}l rrr rrrr@{}}
 \toprule
@@ -46,56 +23,26 @@ Method & TP & FP & FN & Precision & Recall & F1 & FPR \\
 \end{tabular}
 \end{table}
 
-The naive filter A0 catches most attacks because most attacks contain a
-non-ASCII character. It also flags 95 of the 300 benign strings (31.7\%):
-every legitimate Han, Japanese, Hangul, Cyrillic, Greek, and accented
-Latin name in the set. A reader who sees a warning on one link in three
-learns to ignore warnings, so A0 is unusable in a browser even though its
-recall looks acceptable. It still misses 42 attacks, the 40 multi-character
-sequences and two pure-ASCII substitutions such as \spGmailOne.
+A0 flags 95 of the 300 benign strings (31.7\%) and misses 42 attacks.
+Those misses include the 40 multi-character sequences and two ASCII
+substitutions. Script mixing (B) flags four benign Japanese names, and
+skeleton matching (C) flags zero benign strings and detects 80.0\% of
+attacks. The full pipeline reaches 98.9\% precision and 90.0\% recall with
+a 1.3\% false-positive rate. Across both datasets it detects 530 of 570
+attacks, with 99.3\% precision, 93.0\% recall, and 96.0\% F1.
 
-Script mixing (B) removes almost all false alarms; the four that remain are
-Japanese names, discussed in Section~\ref{sec:res-fp}. It misses the
-attacks that stay within one script. Skeleton matching (C) raises no false
-alarm at all, because it only fires when a string reduces to a watchlist
-name, but it recovers 80.0\% of the attacks. The full pipeline D keeps
-the precision of B and C and reaches the highest recall (90.0\%). Every
-attack it misses is a multi-character sequence (Section~\ref{sec:res-errors}).
-
-% ----------------------------------------------------------------------
-\subsection{RQ2: which stage stops which variant}
+\subsection{Stage contributions and ablation}
 \label{sec:res-variants}
 
-Table~\ref{tab:variants} is the central result: for each variant family in
-the combined set it gives the share of samples each method flags, and the
-same share after removing one stage from the full pipeline. On benign rows
-the numbers are false-positive rates. Table~\ref{tab:ablation} condenses the
-ablation into overall scores.
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{3.2pt}
-\caption{Detection rate (\%) per variant family. Left block: baselines,
-single stages, and the full pipeline D. Right block: D with one stage
-removed. Benign rows give the false-positive rate. Grey zeros mark
-families a method never flags. Source: \filepath{variant_detection.csv}.}
-\label{tab:variants}
-\begin{tabular}{@{}l r | rrrr >{\bfseries}r | rrrr@{}}
-\toprule
- & & \multicolumn{5}{c|}{Methods} & \multicolumn{4}{c}{D without stage} \\
-Family & $n$ & A0 & A1 & B & C & \normalfont D & $-$L1 & $-$L2 & $-$L3 & $-$L4 \\
-\midrule
-\tablerows{tables/variant-rows.tex}
-\end{tabular}
-\end{table}
+Table~\ref{tab:ablation} summarizes the effect of removing each stage
+from the full pipeline. Table~\ref{tab:variants} gives the proportion
+flagged in each family.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Ablation of the full pipeline (\%). The core set has no L1 or L4
-families, so removing those stages changes nothing there; the combined
-set shows their contribution. Source: \filepath{ablation.csv}.}
+\caption{Single-stage ablation on the core and combined datasets (\%).
+Source: \filepath{ablation.csv}.}
 \label{tab:ablation}
 \begin{tabular}{@{}l rrrr c rrrr@{}}
 \toprule
@@ -107,56 +54,51 @@ Variant & P & R & F1 & FPR & & P & R & F1 & FPR \\
 \end{tabular}
 \end{table}
 
-The tables support five observations.
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\caption{Detection rate (\%) per variant family. Left block: baselines,
+single stages, and the full pipeline D. Right block: D with one stage
+removed. Benign rows give the false-positive rate. Grey zeros indicate no flagged samples. Source: \filepath{variant_detection.csv}.}
+\label{tab:variants}
+\begin{tabular}{@{}l r | rrrr >{\bfseries}r | rrrr@{}}
+\toprule
+ & & \multicolumn{5}{c|}{Methods} & \multicolumn{4}{c}{D without stage} \\
+Family & $n$ & A0 & A1 & B & C & \normalfont D & $-$L1 & $-$L2 & $-$L3 & $-$L4 \\
+\midrule
+\tablerows{tables/variant-rows.tex}
+\end{tabular}
+\end{table}
 
-\paragraph{Each stage owns at least one family.} Removing a stage drops at
-least one family to zero or close to it: invisible insertion and punycode
-A-labels without L1, unmapped cross-script letters without L2, most
-same-script look-alikes without L3 (13\% remain), and both blocklist
-families without L4. No single stage covers the attack surface, and the
-combined recall (93.0\%) is higher than any variant's.
+On the combined set, removing L1 reduces recall from 93.0\% to 76.8\%.
+All invisible-insertion and punycode-label cases are missed, along with
+30\% of the compatibility forms. Removing L2 misses all 40 unmapped
+cross-script cases and clears the four Japanese false positives.
+Removing L3 drops detection of same-script look-alikes to 13\%.
+Removing L4 misses all 50 blocklist examples. Those examples are drawn
+from the configured rules and test literal and whitespace-stripped
+matching.
 
-\paragraph{Normalization is preprocessing, with two faces.} The pair A0/A1
-isolates L1's effect on a character test. Punycode A-labels are pure ASCII
-on the wire, so the raw filter A0 misses all of them; after L1 decodes them,
-A1 and every later stage see the Cyrillic or Greek letters. Compatibility
-forms go the other way: A0 sees the fullwidth or mathematical letters, but
-after NFKC they are plain ASCII and A1 misses all of them. The full pipeline
-catches them through the \rulename{normalization_altered} finding of L1.
+Normalization also changes what the other methods see. A0 misses ASCII
+punycode labels, which become visible to the non-ASCII filter A1 after
+decoding. A1 misses compatibility forms that normalize to ASCII.
+The full pipeline flags these via L1's compatibility finding.
 
-\paragraph{Stages interact.} Without L1, 70\% of the compatibility-form
-attacks are still caught, because the confusables table maps many
-fullwidth and mathematical letters to ASCII and L3 then finds the trusted
-name. With L1 in place the same strings fold to exactly the trusted name
-before L3 runs, L3 regards them as the genuine name, and the verdict comes
-from L1 alone (MEDIUM). Removing L2 lowers the combined FPR from 1.2\% to 0.0\% because the Japanese false alarms disappear, at the cost of all unmapped cross-script attacks.
+The preserved-form fallback in L3 recovers 84 target names that the
+earlier normalized-only check missed. For example, folding \spIliveGrk{}
+gives \spIliveFold{}, while the preserved skeleton matches
+\spec{live.com}. On the core set, L3-only recall rises from 59.0\% to
+80.0\%. With the current L1 check held fixed, the fallback upgrades 80 core
+attacks from MEDIUM to HIGH and catches four more that would otherwise
+stay LOW. Full-pipeline core recall rises from 89.0\% to 90.0\% in that
+comparison.
 
-\paragraph{Preserving the source recovers impersonation targets.}
-All 320 skeleton-preserving substitutions in the core set match their base
-name on the preserved pre-normalization form. The earlier normalized-only
-L3 found 236; the current stage finds all 320. Greek capital iota in
-\spIliveGrk{} is one example: folding gives \spIliveFold{}, whose skeleton
-is \spec{iive.com}, while the preserved form matches \spec{live.com}.
-The 84 recovered matches move from MEDIUM to HIGH and gain a target name.
-Full-pipeline recall is unchanged because they were already flagged.
-
-\paragraph{The blocklist works as designed, and only as designed.} L4
-catches every literal and spaced-out lure, and no other stage sees them.
-The blocklist samples are generated from the seed rules themselves, so this
-row verifies the mechanism, including the whitespace-stripped second pass;
-it does not predict coverage of lures that no rule names.
-
-% ----------------------------------------------------------------------
-\subsection{Attack strength}
-\label{sec:res-strength}
-
-The proposal asked whether the number of substituted characters matters.
-For the full pipeline it does not (Table~\ref{tab:strength}). Recall for
-one substitution is lower only because all 40 multi-character sequences
-count as one substitution; excluding them, recall is 100\% at every
-strength. More substitutions only give L2 and L3 more foreign or mapped
-characters to find, so the hard cases are single, well-chosen
-substitutions.
+\paragraph{Number of substitutions}
+The core set includes attacks with one, two, or three substitutions.
+Recall is 100\% at each count when the 40 multi-character cases are
+excluded. All of those cases fall in the one-substitution group
+(Table~\ref{tab:strength}).
 
 \begin{table}[H]
 \centering
@@ -173,106 +115,105 @@ Substitutions & Attacks & Recall (\%) \\
 \end{table}
 
 % ----------------------------------------------------------------------
-\subsection{RQ3: cost to legitimate users}
+\subsection{False positives on legitimate identifiers}
 \label{sec:res-fp}
 
-On the multilingual hard negatives of the core set the full pipeline flags
-4 of 300 strings (1.3\%), against 95 for the naive filter. Han-only,
-Hangul-only, Cyrillic-only, Greek-only, and accented Latin names produce no
-alarm, because each of them uses a single script and matches no trusted
-name. The four false alarms are Japanese names that combine Kana with Han,
-for example \spSakura{} and \spToyota{}. Japanese text mixes these scripts
-by design, and our L2 treats every mixture alike.
-
-All 40 mixed-case benign names in the stage suite
-(\spCloudflareCase{}, \spZoomCase{}, \spec{ZephyrWillow}) now stay LOW.
-L1 still folds case for comparison but raises a normalization warning only
-for compatibility changes, checked before and after case folding. L3's
-preserved-form comparison maintains detection of same-script look-alikes
-that folding changes. On the combined set, D flags 530 of 570 attacks and
-4 of 340 benign strings: precision 99.3\%, recall 93.0\%, F1 96.0\%, and
-FPR 1.2\%. The four remaining false alarms are the same Japanese names.
-
-% ----------------------------------------------------------------------
-\subsection{Error analysis}
-\label{sec:res-errors}
-
-Table~\ref{tab:errors} lists representative misses, warnings, recovered matches, and false
-alarms with their cause.
+The full pipeline flags four of the 340 benign identifiers (1.2\%).
+The naive non-ASCII filter flags 95 (27.9\%), so the full pipeline reduces
+the false-alarm count by 95.8\%. Table~\ref{tab:benign-fp} shows the
+breakdown. The four false positives are Japanese names that combine Kana
+and Han. All 40 mixed-case benign names in the suite stay LOW.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Representative errors of the full pipeline.}
-\label{tab:errors}
-\begin{tabularx}{\linewidth}{@{}l l l Y@{}}
+\caption{False positives by benign category across both datasets.
+Percentages are calculated within each row.}
+\label{tab:benign-fp}
+\begin{tabularx}{\linewidth}{@{}Y r rr@{}}
 \toprule
-String & Truth & Verdict & Cause \\
+Benign category & Count & A0 non-ASCII filter & D full pipeline \\
 \midrule
-\spTrnall, \spDhlCorn & attack & LOW & \spec{rn}$\to$\spec{m} is a
-  multi-character mapping; the skeleton uses single-code-point mappings
-  only, and all characters are ASCII Latin. \\
-\spAppleCyr & attack & MEDIUM & The Zheng string. Flagged for mixing
-  Cyrillic with the Latin TLD, but in the pinned 16.0.0 data palochka
-  \spPalochka{} (\cp{04CF}) maps to \spec{i}, so the skeleton is
-  \spec{appie.com} and no target is found. The 17.0.0 file maps it to
-  \spec{l}, which would yield \spec{apple.com}. \\
-\spIliveGrk & attack & HIGH & The preserved-form skeleton matches
-  \spec{live.com}, recovering evidence lost by folding. \\
-\spNetflixTse & attack & MEDIUM & \cp{0446} has no confusables entry;
-  only script mixing fires, so no target is shown. \\
-\spGmailMath & attack & MEDIUM & NFKC folds it to exactly
-  \spec{gmail.com}; L3 treats that as the genuine name and only L1 fires. \\
-\spSakura & benign & MEDIUM & Kana + Han is normal Japanese, but L2
-  counts it as script mixing. \\
-\spCloudflareCase & benign & LOW & Case folding alone no longer raises
-  a normalization warning. \\
+ASCII names (core) & 205 & 0 (0.0\%) & 0 (0.0\%) \\
+Mixed-case ASCII (suite) & 40 & 0 (0.0\%) & 0 (0.0\%) \\
+Han & 34 & 34 (100.0\%) & 0 (0.0\%) \\
+Japanese & 17 & 17 (100.0\%) & 4 (23.5\%) \\
+Accented Latin & 14 & 14 (100.0\%) & 0 (0.0\%) \\
+Cyrillic & 11 & 11 (100.0\%) & 0 (0.0\%) \\
+Hangul & 11 & 11 (100.0\%) & 0 (0.0\%) \\
+Greek & 8 & 8 (100.0\%) & 0 (0.0\%) \\
+\midrule
+Total & 340 & 95 (27.9\%) & 4 (1.2\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ----------------------------------------------------------------------
+\subsection{Error analysis}
+\label{sec:res-errors}
+
+Table~\ref{tab:errors} shows examples from the evaluation sets and the
+local demo, including misses and false alarms.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Representative detector verdicts. Boxed codes indicate invisible characters.}
+\label{tab:errors}
+\begin{tabularx}{\linewidth}{@{}l l l Y@{}}
+\toprule
+Input & Truth & Verdict & Explanation \\
+\midrule
+\spPaypalCyr & Attack & HIGH & L2 flags mixed scripts and L3 matches
+  \spPaypal. \\
+\spAlibabaPuny & Attack & HIGH & L1 decodes the hostname and L3 matches
+  \spec{alibaba.com}. \\
+\spIliveGrk & Attack & HIGH & The preserved-form skeleton matches
+  \spec{live.com}. \\
+\spNetflixTse & Attack & MEDIUM & L2 flags mixed scripts. The substituted
+  character has no confusable mapping in the pinned table. \\
+\spSonyWj & Attack & MEDIUM & L1 flags the invisible word joiner. \\
+\spGmailMath & Attack & MEDIUM & L1 flags compatibility characters that
+  normalize to \spec{gmail.com}. \\
+\spRnicrosoft, \spTrnall & Attack & LOW & The skeleton skips sequence
+  mappings such as \spec{rn} and \spec{m}. \\
+\spSakura, \spToyota & Benign & MEDIUM & L2 flags ordinary Kana and Han
+  combinations. \\
+\spCloudflareCase & Benign & LOW & Case folding leaves the compatibility
+  check clear. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Demonstration cases}
 \label{sec:res-demo}
 
-The local demo site (\filepath{examples/demo_site/}) groups one typical
-attack per stage on its attack-catalog page, next to a legitimate control
-page and a phishing e-mail. Figure~\ref{fig:demo-stages} shows the
-extension's hover card for one case per stage; Figure~\ref{fig:demo-context}
-shows the live LLM second opinion. Figures~\ref{fig:demo-controls} and~\ref{fig:demo-tools} show the control cases and supporting tools. Rule-based demo verdicts are asserted by the test suite and were checked with the running Chrome extension. The screenshots were captured on the local Mac on 14 November 2026. The live LLM result verifies the request/response path and is not an accuracy measurement.
+The local demo includes an attack catalog, a legitimate control page,
+and a sample phishing email. Figure~\ref{fig:demo-stages} shows the
+pipeline warnings in Chrome. Figure~\ref{fig:demo-controls} shows the
+blocklist, punycode decoding, a missed example, and legitimate controls.
+Figures~\ref{fig:demo-context} and~\ref{fig:demo-tools} show manual review,
+the admin dashboard, and the popup.
 
-% Real UI captures exported as sRGB PNG, already cropped to the relevant
-% region, so they are included as-is (no trim/clip here). One capture per
-% row at 0.82\linewidth: at full width the two rows of Figures 3-4 and 6
-% exceed \textheight (Figure 4 overflows by ~1 cm), and each row is inset by
-% the same amount so all four figures stay consistent. Figures 3 and 4 need
-% two pages, so they continue with \ContinuedFloat (numbering and subfigure
-% letters are preserved).
 \begin{figure}[p]
 \centering
-\begin{subfigure}{0.82\linewidth}
+\begin{subfigure}{0.63\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/l1-invisible-card.png}
-  \caption{L1: invisible \cp{200B} in \spAdminZwsp{} \MEDIUM}
+  \caption{L1 flags invisible \cp{200B} in \spAdminZwsp{} \MEDIUM}
 \end{subfigure}
 
-\vspace{10pt}
-\begin{subfigure}{0.82\linewidth}
+\medskip
+\begin{subfigure}{0.63\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/l2-mixedscript-card.png}
-  \caption{L2: mixed scripts without a target \MEDIUM}
+  \caption{L2 flags mixed scripts \MEDIUM}
 \end{subfigure}
-\caption{Actual Chrome extension cards on the local attack catalog. The
-cards distinguish structural warnings from confirmed impersonation.}
-\label{fig:demo-stages}
-\end{figure}
 
-\begin{figure}[p]
-\ContinuedFloat
-\centering
-\begin{subfigure}{0.82\linewidth}
+\medskip
+\begin{subfigure}{0.63\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/l3-skeleton-card.png}
-  \caption{L3: \spPaypalCyr{} impersonates \spPaypal{} \HIGH}
+  \caption{L3 matches \spPaypalCyr{} to \spPaypal{} \HIGH}
 \end{subfigure}
-\caption*{Figure~\thefigure{} (continued).}
+\caption{Chrome extension warnings on the local attack catalog.}
+\label{fig:demo-stages}
 \end{figure}
 
 \begin{figure}[p]
@@ -288,7 +229,7 @@ cards distinguish structural warnings from confirmed impersonation.}
   \caption{The admin decodes \spPaypalPuny{} and identifies \spPaypal{} as the target.}
 \end{subfigure}
 
-\caption{Blocklist and punycode handling, a missed attack, and multilingual benign controls. The punycode view isolates the input, decoded verdict and character evidence.}
+\caption{Blocklist matches, punycode decoding, and unflagged examples.}
 \label{fig:demo-controls}
 \end{figure}
 
@@ -310,23 +251,22 @@ cards distinguish structural warnings from confirmed impersonation.}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=0.82\linewidth]{figures/screenshots/llm-email-dangerous.png}
+\includegraphics[width=0.64\linewidth]{figures/screenshots/llm-email-dangerous.png}
 \caption{Live manual review through the Chrome extension, the local backend
 and OpenCode Go (\texttt{deepseek-v4.1-flash}, 14 November 2026). The
-DANGEROUS verdict appears below the deterministic findings. This captured
-response demonstrates integration and does not establish accuracy.}
+DANGEROUS advisory appears below the rule-based findings.}
 \label{fig:demo-context}
 \end{figure}
 
 \begin{figure}[p]
 \centering
-\begin{subfigure}{0.82\linewidth}
+\begin{subfigure}{0.64\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/admin-dashboard.png}
   \caption{Local admin: Unicode version, store sizes, model identifier and stage list.}
 \end{subfigure}
 
-\vspace{14pt}
-\begin{subfigure}{0.82\linewidth}
+\medskip
+\begin{subfigure}{0.64\linewidth}
   \includegraphics[width=\linewidth]{figures/screenshots/popup-summary.png}
   \caption{Popup: online status and the current attack page's scan summary.}
 \end{subfigure}
@@ -350,14 +290,14 @@ both contribute to the total.}
 \toprule
 Objective & Evidence & Status \\
 \midrule
-O1 layered, explainable detector & Five stages with positional findings
-  (Section~\ref{sec:method-pipeline}); variant rows on every card & met \\
+O1 layered, explainable detector & Five stages with rule findings and character evidence where available
+  (Section~\ref{sec:method-pipeline}) & met \\
 O2 detection where the user reads & MV3 extension, local service, CLI on
   one core (Section~\ref{sec:impl}); Figure~\ref{fig:demo-stages} & met \\
 O3 controlled dataset & 700 strings, 400 attacks / 300 multilingual and
   ASCII negatives; plus 210-string suite (Table~\ref{tab:datasets}) & met \\
-O4 quantitative evaluation & Tables~\ref{tab:methods}--\ref{tab:ablation}:
-  per method, per family, per stage, against A0 & met \\
+O4 quantitative evaluation & Method comparison, per-family results, and ablation
+  (Tables~\ref{tab:methods}--\ref{tab:ablation}) & met \\
 O5 demonstration & Demo site with synthetic brands, 27 asserted cases,
   Figures~\ref{fig:demo-stages}--\ref{fig:demo-context} &
   met \\

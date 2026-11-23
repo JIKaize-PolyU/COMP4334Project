@@ -1,111 +1,55 @@
 \section{Introduction}
 \label{sec:intro}
 
-\subsection{The security problem: identifiers that lie to the eye}
+\subsection{The security problem}
 
-People decide whom they are dealing with online by reading an identifier: a
-domain in a link, a URL printed in an e-mail, a username in a chat. Software
-compares those identifiers code point by code point, but people compare
-shapes. Unicode contains many characters from different writing systems that
-share a shape, so a string can look identical to a trusted name while being
-a completely different string to every program that handles it.
-Table~\ref{tab:four-lines} shows four strings a reader would take for the
-same few brands.
+Users rely on identifiers such as domains and account handles to decide
+whom to trust. Characters from different scripts can share a similar
+shape, so two identifiers that look alike can refer to different
+destinations. Table~\ref{tab:four-lines} shows several ways this can happen,
+including with ASCII alone.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Four identifiers that read alike. Only the first is genuine.}
+\caption{A trusted identifier and three examples of visual resemblance.}
 \label{tab:four-lines}
 \begin{tabularx}{\linewidth}{@{}l Y l@{}}
 \toprule
-What the user sees & What the machine sees & Kind \\
+Displayed text & Character evidence & Category \\
 \midrule
-\spPaypal       & Every code point is ASCII. & genuine \\
-\spPaypalCyr    & Both \spec{a} are \cp{0430} CYRILLIC SMALL LETTER A; the
-                  string differs from \spPaypal{} in DNS, in certificates,
-                  and in every string comparison. & cross-script homoglyph \\
-\spRnicrosoft   & Pure ASCII: \spec{r}+\spec{n} placed side by side imitate
-                  \spec{m}. No non-English character is involved. & same-script look-alike \\
-\spPaypalFull   & Fullwidth compatibility letters (\cp{FF50}, \cp{FF41},
-                  \dots). As link text or a username this imitates
-                  \spPaypal{}; in a hostname, IDNA mapping folds it back to
-                  ASCII. & compatibility form \\
+\spPaypal & All characters are ASCII. & Trusted name \\
+\spPaypalCyr & Both apparent \spec{a} characters are \cp{0430}
+  CYRILLIC SMALL LETTER A. & Cross-script homoglyph \\
+\spRnicrosoft & The ASCII sequence \spec{rn} resembles \spec{m}. &
+  Same-script look-alike \\
+\spPaypalFull & Fullwidth letters such as \cp{FF50} and \cp{FF41}
+  can imitate the name in page text. IDNA mapping folds them in hostnames. &
+  Compatibility form \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The attack is practical. In 2017 Zheng registered \spAppleAlabel, whose
-Unicode form \spAppleCyr{} is written entirely in Cyrillic, and showed that
-Chrome and Firefox displayed it as \spec{apple.com}, with a valid TLS
-certificate~\citep{zheng2017}. Browsers have since added display policies
-that fall back to the punycode form for suspicious names, yet Hu et al.\
-tested these policies with more than 9,000 cases and found weaknesses in
-every browser they examined~\citep{hu2021idn}.
+In 2017, Zheng showed that Chrome and Firefox displayed the Cyrillic
+domain \spAppleCyr{} as \spec{apple.com}, with a valid TLS
+certificate~\citep{zheng2017}. Hu et al.\ later evaluated browser display
+policies with more than 9,000 test cases and found gaps across the
+browsers they studied. In their collection, 34.4\% of internationalized
+domain names mixed scripts~\citep{hu2021idn}.
 
-Two further observations shaped this project. First, browser policies only
-decide how the \emph{address bar} renders a domain. The same look-alike
-string printed as link text, as a visible URL in a message, or as a
-username inside a page reaches the reader with no check at all.
-Second, the obvious fix of flagging everything outside ASCII punishes
-legitimate users. Hu et al.\ found that 315,671 of the 916,805
-internationalized domain names they collected (34.4\%) mix scripts, and
-names such as \spMuller{} or \spTsinghua{} are ordinary identifiers for
-millions of people~\citep{hu2021idn}. A useful detector therefore has to
-separate impersonation from multilingual text, and it has to explain its
-decision well enough that a user can act on it. This is the trade-off
-between security and usability that runs through the rest of the report.
+Address-bar display policies apply to the hostname shown by the browser.
+A similar-looking name can also appear in a message, link label, or
+account handle within a page. Flagging all non-ASCII text would also warn
+on everyday names such as \spMuller{} and \spPeking{}.
 
-\subsection{Our approach}
+\subsection{Approach overview}
 
-We built a detector for look-alike identifiers and placed it where the
-reader meets them. A Chrome extension collects the link targets, visible
-URLs, and usernames of every page, sends them to a detection service
-running on the user's own machine, and outlines suspicious strings in red
-(HIGH) or amber (MEDIUM). Hovering over a highlight opens a card that names
-the exact characters involved, the brand they imitate, and the stage that
-caught them. The detection logic follows Unicode Technical Standard~\#39
-(UTS~\#39)~\citep{uts39}: canonicalize the input, check whether it mixes
-writing systems, reduce it to a \emph{confusable skeleton}, and compare that
-skeleton with a watchlist of trusted names. A user-managed blocklist covers
-known-bad addresses that contain no look-alike characters at all.
-
-We position the system as one layer in a phishing defense chain: it detects
-visually deceptive identifiers. It does not judge page content, TLS
-certificates, or sender reputation. Hu et al.\ measured browser defenses and
-recommended countermeasures, among them applying skeleton checks to more
-target names and warning users clearly~\citep{hu2021idn}; our work
-implements a version of those recommendations outside the address bar and
-measures what each part contributes.
-
-\subsection{Contributions}
-
-\begin{itemize}
-  \item \textbf{A five-stage explainable detection pipeline} (L1--L5) built
-        on the official UTS~\#39 data files, in which every finding carries
-        the character positions and the rule that fired
-        (Section~\ref{sec:method-pipeline}).
-  \item \textbf{A working end-to-end system}: a Chrome Manifest~V3
-        extension, a localhost FastAPI service with admin pages for the
-        watchlist and blocklist, a manual LLM second opinion, and a CLI, all
-        driven by one Python core (Sections~\ref{sec:method-system}
-        and~\ref{sec:impl}).
-  \item \textbf{A controlled evaluation}: a 700-string core dataset with
-        multilingual hard negatives, a 210-string stage-coverage suite, five
-        methods from a naive non-ASCII filter to the full pipeline, a
-        per-variant detection table, and a four-way ablation
-        (Section~\ref{sec:results}).
-  \item \textbf{An honest error analysis} of the blind spots and false
-        alarms the evaluation revealed, with concrete directions for fixing
-        them (Section~\ref{sec:discussion}).
-\end{itemize}
-
-\subsection{Report organization}
-
-Section~\ref{sec:objectives} states the objectives and research questions.
-Section~\ref{sec:method} describes the threat model, the system
-architecture, the detection pipeline, and the evaluation design.
-Section~\ref{sec:impl} explains how each component was implemented.
-Section~\ref{sec:results} presents the measurements and demonstration cases,
-Section~\ref{sec:discussion} discusses lessons and limitations, and
-Section~\ref{sec:conclusion} concludes.
+Our Chrome extension checks link targets, visible URLs, and usernames.
+It sends candidate strings to a local Python service and outlines HIGH
+results in red and MEDIUM results in amber by default. The hover card
+shows the triggering rule and any available character evidence or matched
+watchlist name. The detector uses data from Unicode Technical
+Standard~\#39 (UTS~\#39)~\citep{uts39} for confusable matching and uses Unicode script properties to detect
+script mixing.
+Users can also maintain regex rules for known lures. The CLI uses the same
+detection core for batch analysis and evaluation.

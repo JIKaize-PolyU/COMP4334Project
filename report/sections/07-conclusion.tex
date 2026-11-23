@@ -1,20 +1,15 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Unicode homoglyphs let an attacker present a string that reads as a
-trusted name while being a different name to every program. Browsers guard
-the address bar; the identifiers inside pages reach users without any
-check. We built a detector for exactly those identifiers: a five-stage
-pipeline on the UTS~\#39 data that normalizes the input, checks script
-mixing, matches confusable skeletons against a watchlist, applies a
-user-managed blocklist, and explains its verdict character by character. A
-Chrome extension, a localhost service with admin pages, and a CLI all run
-on the same Python core.
+The Chrome extension highlights suspicious identifiers inside web pages
+and shows the rule and character evidence behind each warning. Its local
+service and the CLI share the same five-stage detector.
 
-On the 700-string core dataset the pipeline reaches 98.9\% precision and
-90.0\% recall with a 1.3\% false-positive rate, where a naive non-ASCII
-filter reaches 79.0\%, 89.5\%, and 31.7\% (RQ1). The per-variant table and
-the ablation show that every stage intercepts a family no other stage
-catches, and that normalization both enables and hides evidence (RQ2).
-Legitimate multilingual names are almost never flagged; the remaining false alarms are four Japanese names (RQ3). The 40 benign mixed-case probes now stay LOW, and the combined set reaches 99.3\% precision and 93.0\% recall. The local API now checks origins and protects store writes with a token. The main open weaknesses are multi-character look-alikes, dependence on the watchlist, and limited coverage of dynamic page content. Each has a concrete fix, listed in
-Section~\ref{sec:discussion}, that fits the same architecture.
+Across 910 evaluation strings, the detector achieved 99.3\% precision,
+93.0\% recall, and a 1.2\% false-positive rate. The full pipeline reduced
+false alarms from 95 to four compared with the non-ASCII baseline. The
+ablation showed where the checks matter most, including normalization
+for invisible characters, script mixing for unmapped substitutions,
+skeleton matching for same-script look-alikes, and the blocklist for
+configured lures. The remaining misses were multi-character look-alikes.
+The four false alarms came from ordinary Kana--Han combinations.

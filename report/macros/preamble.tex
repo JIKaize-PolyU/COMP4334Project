@@ -71,14 +71,7 @@
 \definecolor{riskhigh}{HTML}{DC2626}
 \definecolor{riskmedium}{HTML}{B45309}
 \definecolor{risklow}{HTML}{64748B}
-\definecolor{todored}{HTML}{E00000}
 \definecolor{muted}{HTML}{94A3B8}
-
-% ------------------------------------------------------ Authoring marks
-% Red marks are for the team: every one must be resolved before
-% submission. Search the sources for "\todo" and "\unsure".
-\newcommand{\todo}[1]{\textcolor{todored}{\textbf{[TODO:}~#1\textbf{]}}}
-\newcommand{\unsure}[1]{\textcolor{todored}{#1}}
 
 % ------------------------------------------------------------ Specimens
 \newcommand{\spec}[1]{\mbox{\texttt{#1}}}             % spoofed/benign string
@@ -124,20 +117,6 @@
 \makeatletter
 \newcommand{\tablerows}[1]{\@@input #1 }
 \makeatother
-
-% ---------------------------------------------------- Figure placeholder
-% \figslot{<path stem>}{<box height>}{<what the figure must show>}
-% Renders <path stem>.pdf or .png when the file exists; otherwise draws a
-% red placeholder box describing the required content.
-\newcommand{\figslot}[3]{%
-  \IfFileExists{#1.pdf}{\includegraphics[width=\linewidth]{#1.pdf}}{%
-  \IfFileExists{#1.png}{\includegraphics[width=\linewidth]{#1.png}}{%
-    {\setlength{\fboxrule}{0.8pt}%
-     \fcolorbox{todored}{white}{%
-       \parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-         \centering\color{todored}\textbf{PLACEHOLDER}\\[2pt]
-         {\footnotesize\nolinkurl{#1}\texttt{.\{pdf,png\}}}\\[6pt]
-         \parbox{0.92\linewidth}{\centering\footnotesize #3}}}}}}}
 
 % ------------------------------------------------------------- Captions
 \captionsetup{font=small,labelfont=bf}
