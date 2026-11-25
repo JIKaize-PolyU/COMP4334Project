@@ -36,3 +36,6 @@ report/build/
 # Extension temp files
 extension/**/*.log
 node_modules/
+
+# ignore codebuddy files
+.codebuddy/
