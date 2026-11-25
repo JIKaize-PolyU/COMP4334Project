@@ -38,4 +38,4 @@ extension/**/*.log
 node_modules/
 
 # ignore codebuddy files
-.codebuddy/
+.codebuddy/*
