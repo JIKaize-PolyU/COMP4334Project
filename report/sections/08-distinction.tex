@@ -61,11 +61,10 @@ matches patterns. We supplied the four seed rules and mapped matches in
 whitespace-stripped text back to their displayed positions.
 
 \paragraph{Manual review}
-We adapted the request headers and retry handling from the
-\href{https://github.com/JIKaize-PolyU/MEMO-Envolver/blob/94d25419d1789be340ba0d28f86525e7604bb3d8/memo_evolver/llm.py}{MEMO project client}.
+We adapted the request headers and retry handling from the Opencode Go documents.
 Our \href{https://www.python-httpx.org/}{HTTPX} client sends the selected
 identifier, detector findings, and bounded page context to
-\href{https://opencode.ai/docs/go/}{OpenCode Go}. The hosted model supplied
+\href{https://opencode.ai/docs/go/}{OpenCode Go} DeepSeek V4.1 flash base model. The hosted model supplied
 the advisory text shown in the demo. We wrote the review prompt and display
 logic. The accuracy tables use the local rules alone.
 
@@ -84,7 +83,4 @@ The project changelog follows the headings in
 \paragraph{Planning and writing}
 The \href{https://github.com/JIKaize-PolyU/COMP4334Project/blob/main/docs/final_project_explained.pdf}{COMP~4334 project brief} supplied the assessment criteria.
 We used \href{https://www.codebuddy.ai/docs/ide/Introduction}{Tencent CodeBuddy}
-to plan the detector and manual review feature. The implementation and tests
-record the final design choices, including the case-folding correction in
-Section~\ref{sec:discussion}. \href{https://developers.openai.com/learn/codex}{OpenAI Codex}
-helped trace sources in the repository and draft this attribution section.
+harness with Kimi K3 to brainstorm the idea and assited in designing the architecture.
