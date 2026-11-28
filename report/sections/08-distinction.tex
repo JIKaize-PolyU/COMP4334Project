@@ -1,0 +1,90 @@
+\section{Distinction from Online Resources}
+\label{sec:distinction}
+
+The implementation, evaluation data, and figure sources are available at
+\url{https://github.com/JIKaize-PolyU/COMP4334Project}.
+Zheng's Cyrillic Apple example and Hu et al.'s browser measurements supplied
+the historical example and statistics in the introduction~\citep{zheng2017,hu2021idn}.
+Hu et al.'s recommendation to check more target names informed our in-page
+watchlist warnings. We also considered rendered-glyph comparison as future
+work after reading about the Siamese network and GlyphNet~\citep{woodbridge2018siamese,gupta2023glyphnet}.
+Our measurements come from running the extension's detection core on the two
+datasets described in Section~\ref{sec:method-eval}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sources of the detector's character data and evaluation inputs.}
+\label{tab:source-distinction}
+\begin{tabularx}{\linewidth}{@{}Y Y@{}}
+\toprule
+External material & How we used or extended it \\
+\midrule
+UTS~\#39 defines confusable skeletons. Unicode 16.0.0's
+\filepath{confusables.txt} supplies the character mappings~\citep{uts39,confusables16}.
+& We kept single-code-point targets, indexed trusted names by skeleton,
+and added a second lookup on the spelling before normalization. \\
+\addlinespace
+UAX~\#24 defines the script property. Unicode's \filepath{Scripts.txt}
+supplies the script ranges~\citep{uax24,scripts16}.
+& We indexed the ranges and used the most frequent non-neutral script
+to identify which characters to mark in a mixed-script warning. \\
+\addlinespace
+UAX~\#15 defines NFKC. Python supplies normalization, character names,
+categories, and the \href{https://docs.python.org/3.11/library/codecs.html\#encodings.idna}{IDNA codec}. The RFCs describe IDNA and
+Punycode~\citep{uax15,pyunicodedata,rfc3490,rfc3492,rfc5890}.
+& We decoded hostnames before analysis, separated case changes from
+compatibility changes, and displayed the affected code points. \\
+\addlinespace
+The \href{https://github.com/JIKaize-PolyU/COMP4334Project/blob/main/data/watchlist/trusted_names.csv}{seed watchlist}
+labels 115 domain names as coming from public rankings. The CSV records
+neither the publisher nor the list date.
+& We added six synthetic brands and used the watchlist as input to a
+fixed-seed generator. We defined the test families, assigned labels, and
+ran the five configurations and stage ablations on the resulting 910 strings. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Application code}
+Chrome's Manifest~V3 APIs provide content scripts, messaging, and storage~\citep{chromemv3}.
+We used them to collect page candidates, draw warnings, and keep scan counts per tab.
+FastAPI supplies routing~\citep{fastapi},
+\href{https://www.starlette.io/}{Starlette} the middleware,
+\href{https://www.uvicorn.org/}{Uvicorn} the server, and
+\href{https://jinja.palletsprojects.com/}{Jinja} the template engine.
+We defined the analysis and editing routes, designed the admin pages, and
+used \href{https://docs.pydantic.dev/}{Pydantic} for their data models and
+\href{https://docs.pydantic.dev/latest/concepts/pydantic_settings/}{Pydantic Settings}
+for configuration. The \href{https://pypi.org/project/regex/}{regex} package
+matches patterns. We supplied the four seed rules and mapped matches in
+whitespace-stripped text back to their displayed positions.
+
+\paragraph{Manual review}
+We adapted the request headers and retry handling from the
+\href{https://github.com/JIKaize-PolyU/MEMO-Envolver/blob/94d25419d1789be340ba0d28f86525e7604bb3d8/memo_evolver/llm.py}{MEMO project client}.
+Our \href{https://www.python-httpx.org/}{HTTPX} client sends the selected
+identifier, detector findings, and bounded page context to
+\href{https://opencode.ai/docs/go/}{OpenCode Go}. The hosted model supplied
+the advisory text shown in the demo. We wrote the review prompt and display
+logic. The accuracy tables use the local rules alone.
+
+\paragraph{Evaluation and report}
+\href{https://typer.tiangolo.com/}{Typer} supplies CLI argument handling,
+\href{https://docs.pytest.org/}{pytest} and
+\href{https://nodejs.org/api/test.html}{Node's test runner} execute our test
+cases, and \href{https://matplotlib.org/}{Matplotlib} renders the experiment
+plots. We calculated the scores, generated the result tables, and captured
+the screenshots on the local demo. We drew the architecture and pipeline
+diagrams in SVG and used \href{https://pypi.org/project/svglib/}{svglib} and
+\href{https://www.reportlab.com/}{ReportLab} to export them to PDF.
+The project changelog follows the headings in
+\href{https://keepachangelog.com/en/1.1.0/}{Keep a Changelog}.
+
+\paragraph{Planning and writing}
+The \href{https://github.com/JIKaize-PolyU/COMP4334Project/blob/main/docs/final_project_explained.pdf}{COMP~4334 project brief} supplied the assessment criteria.
+We used \href{https://www.codebuddy.ai/docs/ide/Introduction}{Tencent CodeBuddy}
+to plan the detector and manual review feature. The implementation and tests
+record the final design choices, including the case-folding correction in
+Section~\ref{sec:discussion}. \href{https://developers.openai.com/learn/codex}{OpenAI Codex}
+helped trace sources in the repository and draft this attribution section.
